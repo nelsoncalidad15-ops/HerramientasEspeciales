@@ -3,6 +3,16 @@ Piloto para Salta/Jujuy — 21/12/2026
 
 Esta versión simplifica V4 y elimina el módulo de plan de cierre (la hoja histórica, si existe, se conserva). Recupera el motor original de Apps Script y añade el catálogo conectado, en vez de crear un motor de calibraciones nuevo. **No sustituir todavía el proyecto productivo.**
 
+## Vista publicada en GitHub Pages
+
+Vista de consulta: https://nelsoncalidad15-ops.github.io/HerramientasEspeciales/
+
+Se publica desde `main`, carpeta `/docs`. Para regenerarla después de cambiar la interfaz o los datos, ejecutar `python scripts/build_preview.py` y subir los cambios. Conserva la fecha de referencia de la demostración (18/12/2026), carga 61 herramientas de Salta y 363 referencias y bloquea las operaciones de escritura; no está conectada a Sheets ni Drive. Los historiales y certificados vacíos no representan la ausencia de registros reales.
+
+Implementación de Apps Script proporcionada: https://script.google.com/macros/s/AKfycbx3-9iO7NfWj0ljkf3zUL22FuxKp_Ro-jw5zFixsx6Rgun-r5lKFCEjgIJ73zsVZkSy/exec
+
+Al verificar esta implementación devolvió `No se encontró el archivo HTML llamado Index` (archivo HHEE, línea 46). Hay que cargar los archivos de `src`, configurar las propiedades y actualizar la implementación antes de usarla como aplicación operativa. Publicar en GitHub no actualiza automáticamente Apps Script.
+
 ## 1. Qué conservar y dónde se guarda
 
 - Herramientas Especiales: las 32 columnas A:AF existentes (incluidos N-5…N-1, tipo, intervalo, fechas, proceso, certificado y observaciones).
