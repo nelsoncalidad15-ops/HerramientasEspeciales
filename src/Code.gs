@@ -42,11 +42,7 @@ const HEADERS = {
   alertas: ['ID Alerta', 'Código', 'Instrumento', 'Tipo de Alerta', 'Fecha de Envío', 'Destinatario', 'ID Envío', 'Estado del Correo', 'Observaciones']
 };
 
-function doGet() { 
-  return HtmlService.createHtmlOutputFromFile('Index') 
-    .setTitle('Autosol | Gestión de calibraciones') 
-    .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL); 
-}
+// doGet/doPost están en Api.gs. La interfaz se publica fuera de Apps Script.
 
 function onOpen(e) { 
   // Nunca modificar la vinculación de prueba automáticamente.

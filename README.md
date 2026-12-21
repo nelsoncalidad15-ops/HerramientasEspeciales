@@ -3,15 +3,22 @@ Piloto para Salta/Jujuy — 21/12/2026
 
 Esta versión simplifica V4 y elimina el módulo de plan de cierre (la hoja histórica, si existe, se conserva). Recupera el motor original de Apps Script y añade el catálogo conectado, en vez de crear un motor de calibraciones nuevo. **No sustituir todavía el proyecto productivo.**
 
-## Vista publicada en GitHub Pages
+## Web publicada en GitHub Pages y API en Apps Script
 
-Vista de consulta: https://nelsoncalidad15-ops.github.io/HerramientasEspeciales/
+- **Aplicación web (conectada a la planilla):** https://nelsoncalidad15-ops.github.io/HerramientasEspeciales/
+- **Vista de muestra sin conexión:** https://nelsoncalidad15-ops.github.io/HerramientasEspeciales/demo.html
+- **Endpoint de Apps Script configurado en `web/config.js`:** https://script.google.com/macros/s/AKfycbx3-9iO7NfWj0ljkf3zUL22FuxKp_Ro-jw5zFixsx6Rgun-r5lKFCEjgIJ73zsVZkSy/exec
 
-Se publica desde `main`, carpeta `/docs`. Para regenerarla después de cambiar la interfaz o los datos, ejecutar `python scripts/build_preview.py` y subir los cambios. Conserva la fecha de referencia de la demostración (18/12/2026), carga 61 herramientas de Salta y 363 referencias y bloquea las operaciones de escritura; no está conectada a Sheets ni Drive. Los historiales y certificados vacíos no representan la ausencia de registros reales.
+La interfaz ya no se sirve desde `HtmlService` dentro de Apps Script (no requiere un archivo `Index.html` en Apps Script). GitHub Pages publica `/docs` desde `main` y se comunica por `POST` con `doPost` (`src/Api.gs`) usando una clave `API_ACCESS_KEY` que el usuario ingresa al conectar y que se conserva solo en memoria del navegador.
 
-Implementación de Apps Script proporcionada: https://script.google.com/macros/s/AKfycbx3-9iO7NfWj0ljkf3zUL22FuxKp_Ro-jw5zFixsx6Rgun-r5lKFCEjgIJ73zsVZkSy/exec
+Para regenerar los archivos publicados y el paquete único de Apps Script después de cualquier cambio:
 
-Al verificar esta implementación devolvió `No se encontró el archivo HTML llamado Index` (archivo HHEE, línea 46). Hay que cargar los archivos de `src`, configurar las propiedades y actualizar la implementación antes de usarla como aplicación operativa. Publicar en GitHub no actualiza automáticamente Apps Script.
+    python scripts/build_web.py
+    node --test tests/api.test.cjs
+
+Esto actualiza `docs/index.html`, `docs/demo.html`, `docs/api.js`, `docs/config.js`, `src/BaseSalta.gs`, `apps-script/Code.gs` y `apps-script/appsscript.json`. Publicar en GitHub no actualiza automáticamente Apps Script: hay que pegar `apps-script/Code.gs` (o subir `apps-script/` con `clasp`) y actualizar la implementación web.
+
+La vista de muestra (`demo.html`) conserva la fecha de referencia 18/12/2026, carga 61 herramientas de Salta y 363 referencias y bloquea las escrituras; no está conectada a Sheets ni Drive.
 
 ## 1. Qué conservar y dónde se guarda
 
@@ -45,7 +52,7 @@ Habilitar la API de Apps Script en https://script.google.com/home/usersettings s
 
     {
       "scriptId": "ID_DEL_PROYECTO_NUEVO",
-      "rootDir": "src"
+      "rootDir": "apps-script"
     }
 
 Ejecutar:
@@ -53,7 +60,7 @@ Ejecutar:
     clasp status
     clasp push
 
-Solo deben subirse los archivos bajo src. No compartir .clasp.json ni credenciales en repositorios públicos. No usar clasp pull sobre archivos locales modificados sin respaldarlos.
+Solo deben subirse los archivos bajo `apps-script` (`Code.gs` y `appsscript.json`, generados por `python scripts/build_web.py`). También puede pegarse directamente el contenido de `apps-script/Code.gs` como único archivo en el editor de Apps Script. No compartir `.clasp.json` ni credenciales en repositorios públicos. No usar `clasp pull` sobre archivos locales modificados sin respaldarlos.
 
 ## 4. Propiedades de la secuencia de comandos (Apps Script)
 
@@ -64,10 +71,11 @@ En Configuración del proyecto, agregar:
 - AUTOSOL_SPREADSHEET_ID = ID de la NUEVA planilla
 - DRIVE_FOLDER_ID = ID de la NUEVA carpeta de Drive
 - ALERTS_ENABLED = NO
+- API_ACCESS_KEY = clave secreta aleatoria de al menos 24 caracteres (la misma que se ingresa en "Conectar" en la web; nunca guardarla en el repositorio)
 
-Ejecutar manualmente **inicializarV4** y autorizar. El motor verifica/crea hojas compatibles y agrega Kit Experto VW y Cambios Kit VW. No vuelve a sembrar el catálogo si ya existe. No usar la ID productiva conocida de Salta, que está bloqueada. Para probar se requiere una planilla de prueba real independiente.
+Ejecutar manualmente **inicializarV4** y autorizar. El motor verifica/crea hojas compatibles y agrega Kit Experto VW y Cambios Kit VW. No vuelve a sembrar el catálogo si ya existe. Si la planilla de prueba de Salta está vacía y se desea cargar la base inicial de 61 herramientas, ejecutar opcionalmente **inicializarBaseSalta** una vez (nunca sobrescribe un inventario que ya tenga filas). No usar la ID productiva conocida de Salta, que está bloqueada. Para probar se requiere una planilla de prueba real independiente.
 
-Abrir Implementar > Implementaciones de prueba. Probar incluso recepción/certificado, cambio de intervalo, reversión, vínculo de Kit, actualización de referencia, lectura por horas. No actualizar el /exec productivo hasta validar. Para una implementación web nueva, restringir acceso a usuarios de la organización autorizados; preferir ejecución como usuario que accede cuando todos cuenten con los permisos de Sheet y Drive correspondientes. Usar un proyecto por sucursal en esta etapa; más adelante podrá integrarse un selector consolidado.
+En **Implementar > Administrar implementaciones** (o nueva implementación web), publicar la API ejecutando como propietario y con acceso externo para que GitHub Pages pueda enviar solicitudes `POST` (toda operación exige `API_ACCESS_KEY`). Si cambia la URL `/exec`, actualizar `web/config.js` y volver a ejecutar `python scripts/build_web.py`. Probar recepción/certificado, cambio de intervalo, reversión, vínculo de Kit, actualización de referencia y lectura por horas antes de pasar a producción. Usar un proyecto por sucursal en esta etapa; más adelante podrá integrarse un selector consolidado.
 
 REVISIÓN DE ALERTAS: las funciones originales están conservadas, pero todos los envíos de correo pasan por un bloqueo. NO ejecutar los instaladores de alertas ni activar correos reales durante la prueba. Para una prueba controlada, configurar EMAIL_ALERTAS y EMAIL_CC con destinatarios de prueba autorizados y recién entonces ALERTS_ENABLED=SI. Verificar con el responsable antes de activar cronogramas. No se cambian los activadores del proyecto productivo.
 
@@ -79,4 +87,4 @@ El motor heredado calcula fecha de vencimiento mensual, desplaza N-5…N-1 y con
 
 El catálogo se importó desde 03_Kit Experto_2026 (1) (1).xlsx, los inventarios de Kit Salta/Jujuy y el cruce documental previamente realizado. Los TSV son copias de inicialización; la hoja activa pasa a ser la fuente de verdad. El catálogo no incluye las imágenes pesadas del Excel: conserva identificadores, POC, proveedor, nivel, descripción, opción mercado, requisito/plazo, cruce PDF, disponibilidad, ubicación conocida y observaciones. Se conservan los documentos originales aparte para auditoría.
 
-Pruebas realizadas: sintaxis JS/GAS, datos 363/26 por sede, lógica simulada de filtro, vínculo por número, cambio de requisito y horómetro. Todavía falta prueba visual en navegador real, ejecución de Apps Script, permisos, Drive, migración completa de hojas, estados reales, correos y reversiones en la COPIA. La demo no escribe datos reales; se reinicia al recargar.
+Pruebas realizadas: `node --test tests/api.test.cjs` (autenticación de `API_ACCESS_KEY`, enrutamiento de las 17 acciones permitidas, bloqueo de funciones internas, protección contra sobrescritura en `inicializarBaseSalta`, validación sintáctica de `apps-script/Code.gs`, `docs/index.html` y `docs/api.js`, y comportamiento del adaptador HTTP `POST`), datos 363/26 por sede y generación completa con `python scripts/build_web.py`. Todavía falta desplegar `apps-script/Code.gs` en Apps Script, configurar `API_ACCESS_KEY` y probar la conexión real de extremo a extremo contra la planilla y carpeta Drive de prueba. La vista `demo.html` no escribe datos reales; se reinicia al recargar.

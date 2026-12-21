@@ -44,7 +44,7 @@ window.AUTOSOL_DEMO=true;
    if(name==='withFailureHandler') return fn=>runner(success,fn);
    return ()=>setTimeout(()=>{
     if(name==='getWorkspaceV2'||name==='getAppData') success(JSON.parse(JSON.stringify(snapshot)));
-    else if(name==='listarOperacionesReversibles'||name==='getKitHistoryV4') success([]);
+    else if(name==='listarOperacionesHerramienta'||name==='historialKitV4') success([]);
     else failure(new Error('Vista de consulta: esta acción requiere la conexión con Apps Script. No se guardó ningún cambio.'));
    },0);
   }});
@@ -58,6 +58,6 @@ html = html.replace('Demostración · Salta, 18/12/2026. No guarda en Sheets ni 
                     'Vista de consulta · Datos de Salta del repositorio, referencia 18/12/2026. No guarda cambios. Historiales y certificados no incluidos. Conexión con Apps Script pendiente.')
 out = ROOT / 'docs'
 out.mkdir(exist_ok=True)
-(out / 'index.html').write_text(html, encoding='utf-8')
+(out / 'demo.html').write_text(html, encoding='utf-8')
 (out / '.nojekyll').write_text('', encoding='utf-8')
 print(f'Preview: {len(inventory)} tools, {len(catalog)} catalog entries')
