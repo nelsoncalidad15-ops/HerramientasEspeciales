@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="es"><head><base target="_top"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Autosol | Control de taller</title>
+<style>
+:root{--dark:#192d3a;--blue:#176e83;--muted:#697981;--border:#e0e6e8;--bg:#f7f9fa;--white:#fff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--dark);font:14px/1.5 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+button,input,select,textarea{font:inherit}button{cursor:pointer;border:1px solid var(--border);background:#fff;color:var(--dark);padding:8px 13px;border-radius:6px;font-weight:550;min-height:38px}button:hover{border-color:#9db8c1;background:#f5f9fa}button:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,[role=button]:focus-visible{outline:2px solid #7cbac9;outline-offset:2px}button.primary,.dialog-primary{background:var(--blue);color:#fff;border-color:var(--blue)}button.primary:hover,.dialog-primary:hover{background:#10596b}button:disabled{opacity:.55;cursor:not-allowed}a{color:var(--blue);overflow-wrap:anywhere}
+header{background:#fff;border-bottom:1px solid var(--border)}.headinner{max-width:1240px;min-height:66px;margin:auto;padding:10px 24px;display:flex;align-items:center;justify-content:space-between;gap:16px}.brand,.topright{display:flex;align-items:center;gap:12px}.brand strong{font-size:23px;letter-spacing:-1.2px;line-height:1.1}.brand strong span{color:var(--blue)}.brand small{color:var(--muted);font-size:12px;border-left:1px solid var(--border);padding-left:12px}.topright{font-size:12px}.topright #branchName{font-weight:650}.topright #loadState{color:var(--muted)}.refresh{font-size:20px;line-height:1;padding:7px 11px;min-height:34px}
+.navwrap{background:#fff;border-bottom:1px solid var(--border);position:sticky;top:0;z-index:15}nav{max-width:1240px;margin:auto;display:flex;align-items:stretch;gap:20px;padding:0 24px;flex-wrap:wrap}nav button,nav summary{border:0;border-radius:0;background:transparent;padding:14px 4px 12px;min-height:44px;font-weight:550;color:var(--muted);border-bottom:2px solid transparent;white-space:nowrap}nav button:hover,nav summary:hover{color:var(--dark);background:transparent}nav button.active,.navmore.active>summary{color:var(--blue);border-bottom-color:var(--blue);font-weight:650}.navmore{position:relative}.navmore summary{cursor:pointer;list-style:none;display:flex;gap:8px;align-items:center}.navmore summary::-webkit-details-marker{display:none}.navmenu{position:absolute;right:0;top:100%;background:white;border:1px solid var(--border);box-shadow:0 8px 24px #192d3a13;border-radius:7px;padding:5px;min-width:170px}.navmenu button{display:block;width:100%;text-align:left;border:0;padding:9px 12px;border-radius:4px;min-height:36px}.navmenu button:hover,.navmenu button.active{background:#edf5f6;color:var(--blue)}
+main{max-width:1240px;margin:0 auto;padding:28px 24px 48px}.page,.hidden{display:none!important}.page.active{display:block!important}h1,h2,h3,h4,p{margin:0}h1{font-size:27px;letter-spacing:-.65px;font-weight:650;line-height:1.25}h2{font-size:22px;letter-spacing:-.3px;margin-bottom:12px}h3{font-size:15px;font-weight:650}p{margin:7px 0}h4{font-size:14px}h2+button,h2+p+button{margin-bottom:16px}.pagehead,.sectionhead,.edithead{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.pagehead{margin-bottom:20px}.pagehead h1{margin:0}.sectionhead{margin-bottom:8px}.sub,.muted,.source-note{color:var(--muted);font-size:12px}.sub{margin:5px 0 0}.eyebrow{font-size:12px;color:var(--blue);font-weight:650;margin:0 0 4px}.panel,.tablebox{background:#fff;border:1px solid var(--border);border-radius:8px;padding:16px;margin-bottom:16px;min-width:0}.tablebox{padding:0;overflow:auto}.panel>.tablebox{margin-bottom:0}.panel>h3{margin-bottom:12px}.homecolumns{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:14px}.homecolumns>.panel{margin-bottom:0}.homeaside{display:flex;flex-direction:column;gap:14px}.homeaside>.panel{margin:0}.kit-summary{font-size:14px;line-height:1.75;margin:12px 0 16px}.quickpanel .actions{flex-direction:column;align-items:stretch;margin:10px 0 0}.quickpanel .actions button{text-align:left}.demo-banner{font-size:12px;line-height:1.5;background:#eef4f5;padding:10px 13px;border:1px solid #dce9eb;border-radius:6px;margin-bottom:18px;color:#45606a}
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:0 0 12px}.metric{text-align:left;min-width:0;background:#fff;border:1px solid var(--border);padding:15px 16px;border-radius:7px;height:92px;white-space:normal}.metric span{font-size:12px;font-weight:550;color:var(--muted)}.metric b{font-size:30px;line-height:1.2;letter-spacing:-1px;display:block;margin-top:4px;font-weight:650}.metric.alert b{color:#b33430}.metric.warning b{color:#a36a1c}.metric.good b{color:#277b61}.metriclinks{display:flex;flex-wrap:wrap;gap:6px 18px;margin:0 0 22px;padding:5px 0}.metriclinks button{border:0;background:transparent;color:var(--muted);padding:2px 0;min-height:24px;font-size:12px}.metriclinks b{font-weight:650;color:var(--dark);margin-left:4px}.metriclinks button:hover{color:var(--blue);text-decoration:underline}
+.attention-row{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:12px 2px;border-top:1px solid var(--border);cursor:pointer}.attention-row:hover{background:#f8fbfb}.attention-row b,.attention-row small{display:block}.attention-row small,.cellsub{font-size:11px;color:var(--muted);display:block;margin-top:3px;font-weight:400}.attention-row:first-child{border-top:0}
+table{border-collapse:collapse;width:100%;text-align:left;font-size:13px}th,td{padding:11px 12px;border-bottom:1px solid var(--border);vertical-align:middle}th{background:#f8fafb;color:#53636d;font-size:11px;font-weight:650;white-space:nowrap}td{overflow-wrap:anywhere}td>b{display:block;margin-bottom:2px}tr:last-child td{border-bottom:0}tbody tr:hover{background:#fbfcfd}td button{min-height:32px;padding:5px 9px;font-size:12px;white-space:nowrap}.toolbar,.actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:10px 0 14px}.toolbar{margin-top:0}.toolbar input{flex:1 1 220px;min-width:0}.toolbar select{width:auto;max-width:100%;flex:0 1 auto}.toolbar .muted{margin-left:auto}.actions:last-child{margin-bottom:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:12px}.field{display:flex;flex-direction:column;gap:4px;min-width:0}.field label,label{font-size:12px;font-weight:600;color:#43545e}input,select,textarea{width:100%;min-height:38px;border:1px solid #d5dfe3;border-radius:6px;background:#fff;padding:8px 10px;color:var(--dark)}textarea{resize:vertical}input[type=checkbox]{width:auto;min-height:0;accent-color:var(--blue);flex-shrink:0}input[type=file]{font-size:12px;max-width:100%}.full{width:100%}.tools{max-height:250px;overflow:auto;border:1px solid var(--border);border-radius:6px;margin:10px 0;padding:5px}.tools label{display:flex;gap:9px;align-items:center;padding:8px;font-weight:400}.tools label:hover{background:#f6fafb}.tag{display:inline-block;padding:3px 8px;border-radius:4px;background:#eef1f3;color:#566571;font-size:11px;font-weight:550;line-height:1.4}.ok{background:#eaf5ef;color:#23724d}.bad{background:#fbeceb;color:#a53831}.warn{background:#fff4df;color:#926117}.info{background:#e8f3f8;color:#25647f}.note{padding:10px 12px;margin:12px 0;border-left:2px solid #75a9b7;background:#f1f6f7;font-size:12px;color:#425d67}.toolcard{border:1px solid var(--border);padding:12px;border-radius:6px;margin:10px 0}.source-note{white-space:pre-line;overflow-wrap:anywhere}.drawer-overlay{z-index:40;position:fixed;inset:0;background:#152b3945;display:flex;justify-content:flex-end}.drawer{width:min(100%,620px);background:#fff;height:100%;overflow:auto;box-shadow:-8px 0 28px #162c351a}.drawer-top{position:sticky;top:0;background:#fff;border-bottom:1px solid var(--border);padding:12px 20px;display:flex;align-items:center;justify-content:space-between;gap:10px;z-index:1}.drawer-top small{font-size:11px;color:var(--muted);font-weight:600}.drawer-content{padding:22px}.drawer-content h2{margin-bottom:10px}.drawer-content h3{margin:20px 0 10px}.drawer-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 16px;border-top:1px solid var(--border);margin-top:16px}.drawer-grid>div{padding:10px 0;border-bottom:1px solid var(--border);overflow-wrap:anywhere}.drawer-grid small,.drawer-grid span{color:var(--muted);font-size:11px;display:block}.drawer-grid b{display:block;font-size:13px;font-weight:550}.drawer-content .grid{margin:10px 0}.drawer-content .actions{margin:16px 0}.drawer-content details{margin:12px 0}.drawer-content summary{cursor:pointer;font-weight:600;color:var(--blue)}#message{position:fixed;bottom:20px;right:20px;z-index:110;background:var(--dark);color:white;padding:12px 15px;border-radius:6px;max-width:min(430px,90vw);display:none}
+.dialog-overlay{position:fixed;inset:0;background:#192d3a66;z-index:100;display:none;align-items:center;justify-content:center;padding:14px}.dialog-overlay.open{display:flex}.dialog-window{width:min(100%,540px);max-height:90vh;overflow:auto;background:#fff;border-radius:10px;box-shadow:0 16px 50px #192d3a33}.dialog-header{padding:20px 22px 12px;border-bottom:1px solid var(--border)}.dialog-badge{font-size:11px;color:var(--muted);font-weight:600}.dialog-title{font-size:21px;margin:6px 0}.dialog-subtitle{color:var(--muted);font-size:13px}.dialog-header.success .dialog-title{color:#23724d}.dialog-header.danger .dialog-title{color:#a53831}.dialog-content{padding:15px 22px 0}.dialog-rows{border:1px solid var(--border);border-radius:6px;padding:0 12px;max-height:320px;overflow:auto}.dialog-row{display:grid;grid-template-columns:minmax(105px,36%) 1fr;gap:10px;border-bottom:1px solid var(--border);padding:9px 0}.dialog-row:last-child{border:0}.dialog-label{font-size:12px;color:var(--muted)}.dialog-value{font-size:13px;font-weight:550;white-space:pre-line;overflow-wrap:anywhere}.dialog-note{padding:10px;background:#eff5f6;font-size:12px;border-radius:5px;color:#45606a}.dialog-note.danger{background:#fbeceb;color:#a53831}.dialog-note.success{background:#eaf5ef;color:#23724d}.dialog-actions{padding:12px 22px 20px;display:flex;justify-content:flex-end;gap:8px}.dialog-primary.danger{background:#ad3a33;border-color:#ad3a33}.dialog-primary.success{background:#23724d;border-color:#23724d}
+@media(max-width:760px){.headinner{padding:9px 15px;min-height:58px}.brand small{display:none}.topright{gap:7px}#loadState{display:none}nav{gap:14px;padding:0 15px}.navmore .navmenu{right:0;left:auto}nav button,nav summary{font-size:13px;padding:10px 0;min-height:40px}main{padding:20px 14px 35px}.cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.metric{height:83px;padding:12px}.metric b{font-size:26px}.homecolumns{grid-template-columns:1fr;gap:12px}.homeaside{gap:12px}.pagehead{margin-bottom:14px}h1{font-size:23px}.panel{padding:13px}.tablebox table{min-width:580px}.drawer-content{padding:16px}.toolbar select{flex:1 1 150px}.toolbar .muted{margin-left:0}.dialog-row{grid-template-columns:1fr;gap:3px}.navmore{margin-left:0}}@media(max-width:380px){nav{gap:11px}.topright #branchName{font-size:11px}.navmore .navmenu{left:0;right:auto}.drawer-grid{grid-template-columns:1fr}.metriclinks{gap:4px 11px}}
+
+@media(max-width:420px){.navmore .navmenu{position:fixed;top:auto;left:14px;right:14px;min-width:0}}
+
+</style></head><body>
+<header><div class="headinner"><div class="brand"><strong>autosol<span>.</span></strong><small>Control de taller</small></div><div class="topright"><span id="branchName">Sucursal</span><span id="loadState">Cargando…</span><button class="refresh" onclick="refresh()" aria-label="Actualizar datos" title="Actualizar datos">↻</button></div></div></header>
+<div class="navwrap"><nav id="nav" aria-label="Navegación principal"><button class="active" data-page="inicio">Inicio</button><button data-page="kit">Kit Experto</button><button data-page="inventario">Calibraciones</button><button data-page="envios">Envíos</button><details id="navMore" class="navmore"><summary>Registros <span aria-hidden="true">⌄</span></summary><div class="navmenu"><button data-page="historial">Historial de controles</button><button data-page="certificados">Certificados</button><button data-page="alertas">Alertas</button><button data-page="reversiones">Auditoría / reversiones</button></div></details></nav></div>
+<main>
+<section id="inicio" class="page active"><div class="pagehead"><h1>Control de herramientas</h1><button class="primary" onclick="go('inventario');show('toolForm')">+ Herramienta</button></div><div id="demoBanner" class="demo-banner hidden">Demostración · Salta, 18/12/2026. No guarda en Sheets ni Drive. No incluye certificados ni historiales reales.</div><div id="cards" class="cards"></div><div id="metricLinks" class="metriclinks"></div><div class="homecolumns"><div class="panel"><div class="sectionhead"><h3>Requieren atención</h3><button onclick="metricFilter('attention')">Ver todos</button></div><div id="attentionList"></div></div><div class="homeaside"><div class="panel"><h3>Kit Experto</h3><p class="kit-summary" id="kitQuick">Cargando catálogo…</p><button onclick="go('kit')" class="full">Consultar catálogo</button></div><div class="panel quickpanel"><h3>Acciones rápidas</h3><div class="actions"><button onclick="go('envios');show('shipmentForm')">+ Preparar envío</button><button onclick="go('historial');show('calForm')">+ Registrar control</button></div></div></div></div></section>
+<section id="kit" class="page"><div class="pagehead"><div><h1>Kit Experto</h1></div><button class="primary" onclick="openKitRequirement('')">+ Referencia oficial</button></div><div class="cards" id="kitCards"></div><div class="panel"><div class="toolbar"><input id="kitSearch" placeholder="Buscar código VW, POC o herramienta..." oninput="renderKit()"><select id="kitFilter" onchange="renderKit()"><option value="all">Referencias vigentes</option><option value="confirmed">Confirmadas</option><option value="review">Faltantes / verificar</option><option value="cal">Marcadas para calibrar</option><option value="unlinked">Vínculo / control a revisar</option><option value="retired">Retiradas</option></select><select id="kitAvailability" onchange="renderKit()"><option value="">Toda disponibilidad</option><option>Declarada</option><option>Confirmada</option><option>No figura</option><option>Faltante</option><option>Pedida</option><option>Verificar</option></select><button onclick="kitFilter('all')">Limpiar</button><span class="muted" id="kitCount"></span></div><div class="tablebox"><table><thead><tr><th>Referencia VW</th><th>Disponibilidad</th><th>Calibración base</th><th>Estado de instrumentos</th><th></th></tr></thead><tbody id="kitBody"></tbody></table></div></div></section>
+<section id="inventario" class="page"><div class="pagehead"><div><h1>Calibraciones</h1></div><button class="primary" onclick="flip('toolForm')">+ Herramienta</button></div>
+<div id="toolForm" class="panel hidden"><h3>Nueva herramienta</h3><div class="grid"><div class="field"><label>Código *</label><input id="t_codigo"></div><div class="field"><label>Instrumento *</label><input id="t_instrumento"></div><div class="field"><label>Marca</label><input id="t_marca"></div><div class="field"><label>Rango</label><input id="t_rango"></div><div class="field"><label>Modelo / Serie</label><input id="t_modelo"></div><div class="field"><label>Medición</label><input id="t_medicion"></div><div class="field"><label>Tolerancias</label><input id="t_tolerancias"></div><div class="field"><label>Tipo de control</label><select id="t_tipoControl"><option>Calibración</option><option>Inspección técnica</option><option>Monitoreo</option></select></div><div class="field"><label>Grupo</label><select id="t_grupo"><option value="">Sin grupo</option><option>A</option><option>B</option><option>C</option><option>D</option><option>E</option></select></div><div class="field"><label>Intervalo (meses)</label><input id="t_intervalo" type="number" min="1" value="12"></div><div class="field"><label>Locación</label><input id="t_locacion"></div><div class="field"><label>Kit experto</label><input id="t_kit"></div><div class="field"><label>Última calibración</label><input id="t_fecha" type="date"></div></div><div class="actions"><button class="primary" onclick="addTool()">Guardar</button><button onclick="hide('toolForm')">Cancelar</button></div></div>
+<div class="toolbar"><input id="invSearch" placeholder="Buscar herramienta..." oninput="renderInventory()"><select id="invGroup" onchange="renderInventory()"><option value="">Todos los grupos</option><option>A</option><option>B</option><option>C</option><option>D</option><option>E</option><option value="Sin grupo">Sin grupo</option></select><select id="invStatus" onchange="renderInventory()"><option value="">Todos los estados</option><option>Vigente</option><option>Por vencer</option><option>Vencido</option><option>Sin fecha / evidencia</option><option>Revisar falla</option><option>Sin intervalo</option><option>Control por horas</option><option>Inactiva</option></select><select id="invKit" onchange="renderInventory()"><option value="">Todo el inventario</option><option value="si">Kit Experto (vinculado / registrado)</option><option value="no">Otros / sin dato</option></select><button onclick="metricFilter('total')">Limpiar filtros</button></div>
+
+<div id="metricNotice" class="note muted hidden"></div>
+<div id="editToolForm" class="panel hidden">
+  <div class="edithead"><h3>Editar datos de herramienta</h3><button onclick="hide('editToolForm')">Cerrar</button></div>
+  <div class="field" style="margin-bottom:12px"><label>Seleccionar herramienta a actualizar</label><input id="et_find" placeholder="Buscar por código o instrumento..." oninput="renderEditToolSelect()"><select id="et_select" onchange="editTool(this.value)"></select></div>
+  <p class="muted" id="editToolIdentity"></p>
+  <p class="note muted">Modificá únicamente los campos necesarios. Los cambios se registran en Historial de Intervalos y no alteran trazabilidad ni certificados anteriores.</p>
+  <div class="grid">
+    <div class="field"><label>Activa (AE)</label><select id="et_active"><option value="SI">Activa</option><option value="NO">Inactiva / Baja</option><option value="SUSPENDIDA">Suspendida</option></select></div>
+    <div class="field"><label>Verificación a través de (L)</label><select id="et_verify"><option>Ente autorizado</option><option>Concesionario</option><option value="INTI">INTI</option><option value="KAESER">KAESER</option></select></div>
+    <div class="field"><label>Tipo de Control (I)</label><input id="et_control" maxlength="180" placeholder="Ej. Calibración, Monitoreo, Inspección técnica"></div>
+    <div class="field"><label>Kit Experto (O)</label><input id="et_kit" maxlength="180" placeholder="Ej. SI / NO"></div>
+    <div class="field"><label>Grupo de envío (M)</label><select id="et_group"><option value="">Sin asignar</option><option>A</option><option>B</option><option>C</option><option>D</option><option>E</option></select></div>
+    <div class="field"><label>Intervalo de calibración (J)</label><input id="et_interval" type="number" min="1" step="1"></div>
+    <div class="field"><label>Unidad del intervalo</label><select id="et_unit"><option>Meses</option><option>Horas</option></select></div>
+    <div class="field"><label>Circular / documento de referencia</label><input id="et_circular" placeholder="Ej. Circular VW 2026-..." maxlength="200"></div>
+    <div class="field"><label>Motivo del cambio</label><input id="et_reason" placeholder="Ej. Actualización del plan de control" maxlength="300"></div>
+  </div>
+  <p class="muted">Si cambiás un intervalo en meses, se recalcula el vencimiento desde la última calibración registrada. Los intervalos en horas no recalculan fechas. No se modifica la trazabilidad.</p>
+  <div class="actions"><button class="primary" id="et_save" onclick="saveToolEdit()">Guardar cambios</button><button onclick="hide('editToolForm')">Cancelar</button></div>
+</div>
+<div class="tablebox"><table><thead><tr><th>Herramienta</th><th>Ubicación / grupo</th><th>Último control</th><th>Vencimiento</th><th>Estado de control</th><th>Proceso</th><th></th></tr></thead><tbody id="invBody"></tbody></table></div></section>
+<section id="historial" class="page"><h2>Historial de calibraciones</h2><button class="primary" onclick="flip('calForm')">+ Registrar calibración</button><div id="calForm" class="panel hidden"><h3>Registrar calibración</h3><div class="grid"><div class="field"><label>Herramienta *</label><select id="c_tool"></select></div><div class="field"><label>Fecha calibración *</label><input type="date" id="c_fecha"></div><div class="field"><label>N.º certificado</label><input id="c_numero"></div><div class="field"><label>Archivos PDF / fotos</label><input id="c_file" type="file" multiple accept="image/*,application/pdf"></div></div><div class="actions"><button class="primary" onclick="saveCalibration()">Guardar calibración</button><button onclick="hide('calForm')">Cancelar</button></div></div><div class="toolbar"><input id="histSearch" placeholder="Buscar código..." oninput="renderHistory()"></div><div class="tablebox"><table><thead><tr><th>Código</th><th>Instrumento</th><th>Fecha</th><th>Documentos</th></tr></thead><tbody id="histBody"></tbody></table></div></section>
+<section id="envios" class="page"><h1>Envíos</h1><button class="primary" onclick="flip('shipmentForm')">+ Registrar envío</button>
+<div id="shipmentForm" class="panel hidden"><h3>Nuevo envío (uno o varios grupos)</h3><div class="grid"><div class="field"><label>Campaña</label><input id="s_campaign"></div><div class="field"><label>Fecha programada</label><input id="s_planned" type="date"></div><div class="field"><label>Fecha real de envío</label><input id="s_sent" type="date"></div><div class="field"><label>Laboratorio</label><input id="s_entity"></div><div class="field"><label>Responsable</label><input id="s_owner"></div><div class="field"><label>Observaciones</label><input id="s_notes"></div></div><div class="toolbar"><input id="s_search" placeholder="Buscar herramientas..." oninput="renderPicker()"><select id="s_group" onchange="renderPicker()"><option value="">Todos los grupos</option><option>A</option><option>B</option><option>C</option><option>D</option><option>E</option><option value="Sin grupo">Sin grupo</option></select><button onclick="selectVisible(true)">Seleccionar visibles</button><button onclick="selectVisible(false)">Quitar visibles</button></div><div id="shipmentPicker" class="tools"></div><p class="muted" id="s_count">0 seleccionadas</p><div class="actions"><button class="primary" onclick="saveShipment()">Registrar envío</button><button onclick="hide('shipmentForm')">Cancelar</button></div></div>
+<div id="shipmentUpdate" class="panel hidden"><h3>Recepción y certificados · <span id="su_id"></span></h3><p class="muted">Cargá la recepción y, para cada herramienta, el número, la fecha de calibración y el/los archivos. Si falta un certificado a los 30 días del envío real, se genera una alerta aunque el envío ya figure recibido.</p><div class="grid"><div class="field"><label>Fecha real de envío</label><input id="su_sent" type="date"></div><div class="field"><label>Fecha de recepción</label><input id="su_received" type="date" onchange="toggleReceiptFiles()"></div></div><div id="su_cert_section" class="hidden"><h3>Certificados por herramienta</h3><div id="su_tools"></div></div><div class="actions"><button class="primary" id="su_save" onclick="saveShipmentUpdate()">Guardar recepción y certificados</button><button onclick="hide('shipmentUpdate')">Cancelar</button></div></div>
+<div id="campaignUndoPanel" class="panel hidden" style="border-left:4px solid #dc2626">
+  <div class="edithead"><h3 id="campaignUndoTitle">Revertir campaña</h3><button onclick="hide('campaignUndoPanel')">Cerrar</button></div>
+  <p class="muted" id="campaignUndoDescription"></p>
+  <div class="field"><label>Motivo de reversión (obligatorio)</label><input id="campaignUndoReason" maxlength="300" placeholder="Ej. Se incluyó una herramienta por error"></div>
+  <div class="actions"><button class="primary" id="campaignUndoExecute" onclick="confirmCampaignUndo()" style="background:#dc2626;border-color:#dc2626">Confirmar reversión</button><button onclick="hide('campaignUndoPanel')">Cancelar</button></div>
+  <p class="muted">Solo se permite revertir campañas todavía pendientes, sin envíos reales, recepciones ni certificados asociados. La auditoría se conserva.</p>
+</div>
+<div class="tablebox"><table><thead><tr><th>ID</th><th>Campaña</th><th>Grupo</th><th>Estado</th><th>Herramientas</th><th>Acciones</th></tr></thead><tbody id="shipBody"></tbody></table></div></section>
+<section id="certificados" class="page"><h2>Certificados en Google Drive</h2><button class="primary" onclick="go('historial');show('calForm')">+ Registrar control o certificado</button><div id="uploadCertForm" class="panel hidden"><div class="grid"><div class="field"><label>Herramienta</label><select id="uc_tool"></select></div><div class="field"><label>N.º certificado *</label><input id="uc_number"></div><div class="field"><label>Fecha calibración *</label><input id="uc_date" type="date"></div><div class="field"><label>PDF / fotografías *</label><input id="uc_file" type="file" multiple accept="image/*,application/pdf"></div></div><div class="actions"><button class="primary" onclick="uploadDirectCert()">Subir a Drive</button><button onclick="hide('uploadCertForm')">Cancelar</button></div></div><div class="tablebox"><table><thead><tr><th>Código</th><th>Instrumento</th><th>Certificado</th><th>Fecha</th><th>Archivos</th></tr></thead><tbody id="certBody"></tbody></table></div></section>
+<section id="alertas" class="page"><h2>Alertas de correo</h2><p class="muted">Reporte mensual de vencimientos + control diario de certificados pendientes 30 días.</p><button onclick="sendAlerts()">Enviar reporte mensual ahora</button><div class="tablebox"><table><thead><tr><th>Fecha</th><th>Código</th><th>Tipo</th><th>ID envío</th><th>Destinatario</th><th>Estado</th></tr></thead><tbody id="alertBody"></tbody></table></div></section>
+<section id="reversiones" class="page">
+<h2>Revertir cambios de una herramienta</h2>
+<div class="panel"><p class="muted">Se puede revertir la última operación registrada para una herramienta. Si existe una operación posterior, hay que revertir primero esa operación. Los PDF originales se conservan en Drive como evidencia.</p>
+<div class="grid"><div class="field"><label>Herramienta</label><select id="rv_tool" onchange="loadReversions()"><option value="">Seleccioná una herramienta...</option></select></div><div class="field"><label>Motivo de reversión (obligatorio)</label><input id="rv_motivo" placeholder="Ej. Certificado adjuntado por error"></div></div>
+<div class="actions"><button onclick="loadReversions()">Consultar operaciones</button></div></div>
+<div class="tablebox"><table><thead><tr><th>Fecha</th><th>Acción</th><th>Detalle</th><th>Estado</th><th>Operación</th></tr></thead><tbody id="rv_rows"><tr><td colspan="5">Seleccioná una herramienta.</td></tr></tbody></table></div>
+</section>
+
+</main><div id="drawerOverlay" class="drawer-overlay hidden" onclick="if(event.target===this)closeDrawer()"><aside class="drawer" role="dialog" aria-modal="true" aria-label="Ficha de herramienta"><div id="drawerBody"></div></aside></div><div id="message" role="status"></div>
+
+<!-- Modal accesible de confirmación, éxito y reversión -->
+<div id="autosolDialog" class="dialog-overlay" aria-hidden="true">
+  <section class="dialog-window" role="dialog" aria-modal="true" aria-labelledby="dlgTitle" aria-describedby="dlgSubtitle">
+    <div class="dialog-header" id="dlgHeader">
+      <span id="dlgBadge" class="dialog-badge">REVISIÓN PREVIA</span>
+      <h2 class="dialog-title" id="dlgTitle">Confirmar operación</h2>
+      <p class="dialog-subtitle" id="dlgSubtitle"></p>
+    </div>
+    <div class="dialog-content">
+      <div class="dialog-rows" id="dlgRows"></div>
+      <p class="dialog-note" id="dlgNote"></p>
+    </div>
+    <div class="dialog-actions">
+      <button type="button" id="dlgCancel" class="dialog-secondary">Cancelar</button>
+      <button type="button" id="dlgOk" class="dialog-primary">Confirmar</button>
+    </div>
+  </section>
+</div>
+
+<script>
+let DATA={inventory:[],history:[],shipments:[],details:[],certificates:[],alerts:[],counts:{}};
+const selectedShipment=new Set();let editingShipment='';
+const toolKey=t=>JSON.stringify([t.codigo,t.instrumento]);
+const toolData=k=>{const [codigo,instrumento]=JSON.parse(k);return {codigo,instrumento}};
+const $=id=>document.getElementById(id),v=id=>$(id).value,show=id=>$(id).classList.remove('hidden'),hide=id=>$(id).classList.add('hidden'),flip=id=>$(id).classList.toggle('hidden');
+const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm=x=>String(x??'').trim().toLowerCase();
+const get=(o,...keys)=>{for(const k of keys)if(o?.[k]!==undefined&&o[k]!=='')return o[k];return '';};
+function toast(m){$('message').textContent=m;$('message').style.display='block';clearTimeout(toast.timer);toast.timer=setTimeout(()=>$('message').style.display='none',5000)}
+function go(id){document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id===id));document.querySelectorAll('nav button').forEach(x=>{const active=x.dataset.page===id;x.classList.toggle('active',active);if(active)x.setAttribute('aria-current','page');else x.removeAttribute('aria-current')});$('navMore').classList.toggle('active',['historial','certificados','alertas','reversiones'].includes(id));$('navMore').open=false;}
+$('nav').addEventListener('click',e=>{const b=e.target.closest('button[data-page]');if(b){if(b.dataset.page==='inventario'){currentMetric='total';$('metricNotice').classList.add('hidden');renderInventory()}go(b.dataset.page)}});
+function fmt(x){if(!x)return '—';const s=String(x);if(/^\d{4}-\d\d-\d\d$/.test(s)){const [y,m,d]=s.split('-');return d+'/'+m+'/'+y}const d=new Date(x);return isNaN(d)?esc(s):d.toLocaleDateString('es-AR')}
+function links(x){if(!x)return '—';return String(x).split(' | ').map((u,i)=>/^https:\/\//i.test(u)?`<a href="${esc(u)}" target="_blank" rel="noopener">📄 Ver ${i+1}</a>`:esc(u)).join(' · ')}
+function pill(s){const z=norm(s),cl=z==='vigente'||z==='finalizado'||z==='recibido'?'ok':z==='vencido'||z==='vencida'?'bad':z==='por vencer'||z==='próxima'?'warn':z==='en proceso'||z==='enviado'?'info':'';return `<span class="tag ${cl}">${esc(s||'—')}</span>`}
+function resumenOperacion_(fn,d){
+ const tit={registrarHerramienta:'Agregar herramienta',actualizarDatosHerramienta:'Actualizar herramienta',crearEnvio:'Registrar envío',actualizarEnvio:'Registrar recepción y certificados',registrarCalibracion:'Registrar calibración',subirCertificado:'Subir certificado'};
+ if(!tit[fn])return '';
+ const datos=[];
+ const mostrar=(k,l)=>{if(d[k]!==undefined&&d[k]!==null&&String(d[k])!=='')datos.push(l+': '+d[k]);};
+ mostrar('codigo','Código');mostrar('instrumento','Instrumento');
+ mostrar('fechaCalibracion','Fecha de calibración');mostrar('numeroCertificado','N.º de certificado');
+ mostrar('intervalo','Intervalo');mostrar('unidad','Unidad');mostrar('grupo','Grupo');
+ mostrar('tipoControl','Tipo de control');mostrar('activa','Activa');mostrar('verificacion','Verificación');
+ mostrar('kitExperto','Kit experto');mostrar('idEnvio','ID de envío');mostrar('fechaEnvio','Enviado');mostrar('fechaRecepcion','Recepción');
+ if(d.items)datos.push('Herramientas: '+d.items.map(x=>x.codigo+' / '+(x.instrumento||'')).join('; '));
+ if(d.certificados)datos.push('Certificados: '+d.certificados.map(x=>x.codigo+' / '+x.instrumento+' ('+x.numeroCertificado+')').join('; '));
+ if(d.files)datos.push('Documentos/fotos: '+d.files.length);
+ return tit[fn]+'\n\n'+datos.join('\n');
+}
+// Un único modal reutilizable: confirmaciones y avisos de éxito.
+// El usuario nunca verá ventanas nativas del navegador.
+let modalActivo_ = false;
+function abrirDialogo_(opts={}) {
+  return new Promise(resolve=>{
+    if(modalActivo_) { resolve(false); return; }
+    modalActivo_=true;
+    const el=$('autosolDialog'), header=$('dlgHeader'), rows=$('dlgRows'), note=$('dlgNote');
+    const ok=$('dlgOk'), cancel=$('dlgCancel');
+    const tipo=opts.tipo||'normal';
+    header.className='dialog-header'+(tipo==='success'?' success':tipo==='danger'?' danger':'');
+    ok.className='dialog-primary'+(tipo==='success'?' success':tipo==='danger'?' danger':'');
+    note.className='dialog-note'+(tipo==='success'?' success':tipo==='danger'?' danger':'');
+    $('dlgBadge').textContent=opts.badge||(tipo==='success'?'✓ OPERACIÓN EXITOSA':tipo==='danger'?'ACCIÓN SENSIBLE':'REVISIÓN PREVIA');
+    $('dlgTitle').textContent=opts.titulo||'Confirmar operación';
+    $('dlgSubtitle').textContent=opts.subtitulo||'Revisá los datos antes de continuar.';
+    note.textContent=opts.nota||(tipo==='success'?'Los datos se registraron correctamente.':'¿Confirmás esta operación?');
+    const datos=(opts.datos||[]).filter(x=>x && x.valor!==undefined && x.valor!==null && String(x.valor)!=='');
+    rows.innerHTML=datos.map(x=>`<div class="dialog-row"><span class="dialog-label">${esc(x.etiqueta)}</span><span class="dialog-value">${esc(x.valor)}</span></div>`).join('');
+    rows.style.display=datos.length?'block':'none';
+    cancel.style.display=opts.soloAceptar?'none':'';
+    ok.textContent=opts.aceptarTexto||(tipo==='success'?'Entendido':tipo==='danger'?'Revertir cambios':'Confirmar y guardar');
+    el.classList.add('open');el.setAttribute('aria-hidden','false');
+    const focused=document.activeElement;
+    const cerrar=respuesta=>{
+      ok.removeEventListener('click',onOk);cancel.removeEventListener('click',onCancel);
+      el.removeEventListener('click',onBackdrop);document.removeEventListener('keydown',onKey);
+      el.classList.remove('open');el.setAttribute('aria-hidden','true');modalActivo_=false;
+      if(focused&&typeof focused.focus==='function')focused.focus();
+      resolve(respuesta);
+    };
+    const onOk=()=>cerrar(true),onCancel=()=>cerrar(false);
+    const onBackdrop=e=>{if(e.target===el&&tipo!=='danger')cerrar(false)};
+    const onKey=e=>{if(e.key==='Escape'&&tipo!=='danger')cerrar(false);if(e.key==='Tab'&&opts.soloAceptar){e.preventDefault();ok.focus()}};
+    ok.addEventListener('click',onOk);cancel.addEventListener('click',onCancel);
+    el.addEventListener('click',onBackdrop);document.addEventListener('keydown',onKey);
+    ok.focus();
+  });
+}
+function detallesOperacion_(fn,d){
+  const rows=[];
+  const campo=(k,etiqueta)=>{if(d[k]!==undefined&&d[k]!==null&&String(d[k])!=='')rows.push({etiqueta,valor:d[k]});};
+  campo('codigo','Código');campo('instrumento','Instrumento');campo('fechaCalibracion','Fecha de calibración');
+  campo('numeroCertificado','N.º de certificado');campo('intervalo','Intervalo');campo('unidad','Unidad');
+  campo('grupo','Grupo de envío');campo('tipoControl','Tipo de control');campo('activa','Activa');
+  campo('verificacion','Verificación');campo('kitExperto','Kit experto');campo('idEnvio','ID de envío');
+  campo('fechaEnvio','Fecha real de envío');campo('fechaRecepcion','Fecha de recepción');
+  campo('campania','Campaña');campo('fechaProgramada','Fecha programada');campo('entidad','Laboratorio');
+  campo('responsable','Responsable');campo('circular','Circular');campo('motivo','Motivo');
+  if(d.items?.length)rows.push({etiqueta:`Herramientas (${d.items.length})`,valor:d.items.map(x=>x.codigo+' · '+(x.instrumento||'')).join('\n')});
+  if(d.certificados?.length)rows.push({etiqueta:`Certificados (${d.certificados.length})`,valor:d.certificados.map(x=>x.codigo+' · '+(x.instrumento||'')+' · '+x.numeroCertificado+' · '+x.fechaCalibracion+' · '+(x.files?.length||0)+' archivos').join('\n')});
+  if(d.files?.length)rows.push({etiqueta:'Archivos / fotografías',valor:d.files.length});
+  return rows;
+}
+const nombresOperacion_={registrarHerramienta:'Agregar herramienta',actualizarDatosHerramienta:'Actualizar herramienta',crearEnvio:'Registrar envío',actualizarEnvio:'Registrar recepción y certificados',registrarCalibracion:'Registrar calibración',subirCertificado:'Subir certificado',enviarAlertasManuales:'Enviar reporte mensual'};
+async function confirmarOperacion_(fn,d){
+  const titulo=nombresOperacion_[fn]||'Confirmar operación';
+  const nota=fn==='actualizarDatosHerramienta'?'Si modificás el intervalo, se recalcularán las fechas de vencimiento.':fn==='registrarCalibracion'||fn==='subirCertificado'?'La calibración actualizará el vencimiento y la trazabilidad cuando corresponda.':fn==='actualizarEnvio'?'Se registrará la recepción y se guardarán los certificados incluidos.':'Verificá cuidadosamente los datos antes de guardar.';
+  return abrirDialogo_({titulo,subtitulo:'Verificá los datos que vas a registrar.',nota,datos:detallesOperacion_(fn,d)});
+}
+function mostrarExito(titulo,mensaje,datos=[]){
+  return abrirDialogo_({tipo:'success',titulo,subtitulo:typeof mensaje==='string'?mensaje:'La operación se completó correctamente.',nota:'La información fue guardada en el sistema de calibraciones de Autosol.',datos,soloAceptar:true,aceptarTexto:'Entendido'});
+}
+function guardarConfirmado_(fn,d,r){
+  const titulo=(nombresOperacion_[fn]||'Operación')+' · completada';
+  const mensaje=typeof r==='string'?r:(r?.message||'Se guardaron los cambios correctamente.');
+  return mostrarExito(titulo,mensaje,detallesOperacion_(fn,d));
+}
+function cargarOpcionesReversion_(){
+ const e=$('rv_tool');if(!e)return;const old=e.value;
+ e.innerHTML='<option value="">Seleccioná una herramienta...</option>'+DATA.inventory.map(t=>`<option value="${esc(toolKey(t))}">${esc(t.codigo)} · ${esc(t.instrumento)}</option>`).join('');
+ if([...e.options].some(o=>o.value===old))e.value=old;
+}
+function loadReversions(){
+ const key=v('rv_tool');if(!key){$('rv_rows').innerHTML='<tr><td colspan="5">Seleccioná una herramienta.</td></tr>';return;}
+ $('rv_rows').innerHTML='<tr><td colspan="5">Buscando operaciones...</td></tr>';
+ google.script.run.withSuccessHandler(rows=>{
+ $('rv_rows').innerHTML=(rows||[]).map(r=>`<tr><td>${fmt(r.fecha)}</td><td>${esc(r.tipo)}</td><td>${esc(r.descripcion)}${r.idEnvio?' · '+esc(r.idEnvio):''}</td><td>${pill(r.estado)}</td><td>${r.estado==='Aplicado'?`<button data-id="${esc(r.id)}" onclick="revertOperation(this.dataset.id)">Revertir</button>`:'—'}</td></tr>`).join('')||'<tr><td colspan="5">No hay operaciones auditadas para esta herramienta.</td></tr>';
+ }).withFailureHandler(e=>toast('Error consultando auditoría: '+(e.message||e))).listarOperacionesHerramienta(toolData(key));
+}
+async function revertOperation(id){
+ const motivo=v('rv_motivo').trim();if(!motivo)return toast('Indicá el motivo de reversión.');
+ const seleccionado=v('rv_tool');
+ const herramienta=seleccionado?toolData(seleccionado):{};
+ const ok=await abrirDialogo_({tipo:'danger',titulo:'Revertir operación',subtitulo:'Se restaurará la información anterior de la herramienta.',nota:'Los archivos originales de Google Drive se conservarán para auditoría. Esta operación quedará registrada.',datos:[{etiqueta:'ID de operación',valor:id},{etiqueta:'Código',valor:herramienta.codigo},{etiqueta:'Instrumento',valor:herramienta.instrumento},{etiqueta:'Motivo',valor:motivo}],aceptarTexto:'Sí, revertir'});
+ if(!ok)return;
+ google.script.run.withSuccessHandler(m=>{mostrarExito('Operación revertida',m||'Se restauraron los datos anteriores.');refresh();loadReversions()}).withFailureHandler(e=>toast('No se pudo revertir: '+(e.message||e))).revertirOperacionHerramienta({idOperacion:id,motivo});
+}
+async function call(fn,data,after){
+ const ok=await confirmarOperacion_(fn,data);if(!ok)return;
+ google.script.run.withSuccessHandler(r=>{if(after)after(r);refresh();guardarConfirmado_(fn,data,r)}).withFailureHandler(e=>toast('Error: '+(e.message||e)))[fn](data);
+}
+function refresh(){$('loadState').textContent='Actualizando...';google.script.run.withSuccessHandler(d=>{if(!d||!Array.isArray(d.inventory)){toast('Respuesta de datos incorrecta');return}DATA=d;$('loadState').textContent='Actualizado';renderAll()}).withFailureHandler(e=>{$('loadState').textContent='Error';toast(e.message||e)}).getAppData()}
+function metricFilter(key){
+  go('inventario');
+  $('invSearch').value='';$('invGroup').value='';$('invStatus').value='';
+  currentMetric=key==='total'?'totalActive':key;
+  const titles={total:'Todas las herramientas',disponibles:'Disponibles',enCalibracion:'En calibración',proximas:'Por vencer',vencidas:'Vencidas',sinControl:'Sin control activo'};
+  $('metricNotice').textContent='Mostrando: '+(titles[key]||'Todas');
+  $('metricNotice').classList.toggle('hidden',key==='total');
+  renderInventory();
+}
+let currentMetric='total';
+function metricCategory(t){
+  const active=!['no','baja','inactiva','suspendida','suspendido'].includes(norm(t.activa));
+  if(!active)return 'inactiva';
+  if(!t.grupo||norm(t.grupo)==='e'||!t.vencimiento)return 'sinControl';
+  if(norm(t.estadoProceso)==='en proceso')return 'enCalibracion';
+  if(norm(t.estadoCal)==='vencido')return 'vencidas';
+  if(norm(t.estadoCal)==='por vencer')return 'proximas';
+  return 'disponibles';
+}
+function renderAll(){
+  const c=DATA.counts||{};
+  const keys=[['total','Total'],['disponibles','Disponibles'],['enCalibracion','En calibración'],['proximas','Por vencer'],['vencidas','Vencidas'],['sinControl','Sin control']];
+  $('cards').innerHTML=keys.map(([key,title])=>`<div class="metric" role="button" tabindex="0" data-metric="${key}" onclick="metricFilter(this.dataset.metric)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();metricFilter(this.dataset.metric)}"><span>${esc(title)}</span><b>${c[key]||0}</b><small>Ver herramientas →</small></div>`).join('');
+  renderInventory();renderHistory();renderPicker();renderShipments();renderCerts();renderAlerts();
+  const options=DATA.inventory.map(t=>`<option value="${esc(toolKey(t))}">${esc(t.codigo)} · ${esc(t.instrumento)}</option>`).join('');
+  $('c_tool').innerHTML=options;$('uc_tool').innerHTML=options;cargarOpcionesReversion_();
+}
+function renderInventory(){
+  const q=norm(v('invSearch')),g=v('invGroup'),st=v('invStatus');
+  const rows=DATA.inventory.filter(t=>(currentMetric==='total'||(currentMetric==='totalActive'?!['no','baja','inactiva','suspendida','suspendido'].includes(norm(t.activa)):metricCategory(t)===currentMetric))&&
+    (!q||[t.codigo,t.instrumento,t.marca,t.locacion,t.modelo].join(' ').toLowerCase().includes(q))&&
+    (!g||(g==='Sin grupo'?!t.grupo:t.grupo===g))&&(!st||(t.estadoCal||'Sin datos')===st));
+  $('invBody').innerHTML=rows.map(t=>`<tr><td><b>${esc(t.codigo)}</b></td><td>${esc(t.instrumento)}</td><td>${esc(t.marca)}</td><td>${esc(t.locacion)}</td><td>${esc(t.kitExperto)}</td><td>${esc(t.grupo)}</td><td>${fmt(t.ultima)}</td><td>${fmt(t.vencimiento)}</td><td>${pill(t.estadoCal)}</td><td>${pill(t.estadoProceso)}</td><td><button data-key="${esc(toolKey(t))}" onclick="editTool(this.dataset.key)">Editar</button></td></tr>`).join('')||'<tr><td colspan="11">Sin resultados.</td></tr>';
+}
+let editingTool=null;
+function openToolEditor(){
+  editingTool=null;
+  $('editToolIdentity').textContent='Elegí una herramienta para cargar los datos actuales.';
+  go('inventario');
+  show('editToolForm');
+  $('et_find').value='';
+  renderEditToolSelect();
+  $('editToolForm').scrollIntoView({behavior:'smooth',block:'start'});
+}
+function renderEditToolSelect(){
+  const q=norm($('et_find').value);
+  const rows=(DATA.inventory||[]).filter(t=>
+    !q || [t.codigo,t.instrumento,t.modelo].join(' ').toLowerCase().includes(q)
+  );
+  const select=$('et_select');
+  const selected=editingTool ? toolKey(editingTool) : '';
+  select.innerHTML='<option value="">Elegí una herramienta...</option>' +
+    rows.map(t=>`<option value="${esc(toolKey(t))}">${esc(t.codigo)} · ${esc(t.instrumento)}${['no','suspendida','inactiva'].includes(norm(t.activa))?' (inactiva)':''}</option>`).join('');
+  if(rows.some(t=>toolKey(t)===selected))select.value=selected;
+}
+function editTool(key){
+  const d=toolData(key);
+  const t=DATA.inventory.find(x=>norm(x.codigo)===norm(d.codigo)&&norm(x.instrumento)===norm(d.instrumento));
+  if(!t)return toast('No se encontró la herramienta.');
+  editingTool={codigo:t.codigo,instrumento:t.instrumento};
+  renderEditToolSelect(); $('et_select').value=key;
+  $('editToolIdentity').textContent=t.codigo+' · '+t.instrumento+' · Última calibración: '+fmt(t.ultima)+' · Vencimiento: '+fmt(t.vencimiento);
+  const act=norm(t.activa);
+  $('et_active').value=['suspendida','suspendido'].includes(act)?'SUSPENDIDA':['no','baja','inactiva'].includes(act)?'NO':'SI';
+  const verificacion = norm(t.verificacion);
+  $('et_verify').value =
+    verificacion === 'kaeser' ? 'KAESER' :
+    verificacion === 'inti' ? 'INTI' :
+    verificacion === 'concesionario' ? 'Concesionario' :
+    'Ente autorizado';
+  $('et_group').value=String(t.grupo||'').trim().toUpperCase();
+  $('et_control').value=t.control||'';
+  $('et_kit').value=t.kitExperto||'';
+  $('et_interval').value=t.intervalo||12;
+  $('et_unit').value=norm(t.unidad)==='horas'?'Horas':'Meses';
+  $('et_circular').value='';$('et_reason').value='';
+  show('editToolForm');$('editToolForm').scrollIntoView({behavior:'smooth',block:'start'});
+}
+async function saveToolEdit(){
+  if(!editingTool)return toast('Seleccioná primero una herramienta.');
+  if(!v('et_circular').trim()&&!v('et_reason').trim())return toast('Indicá una circular o motivo del cambio.');
+  const data={...editingTool,activa:v('et_active'),verificacion:v('et_verify'),grupo:v('et_group'),tipoControl:v('et_control').trim(),kitExperto:v('et_kit').trim(),intervalo:v('et_interval'),unidad:v('et_unit'),circular:v('et_circular'),motivo:v('et_reason')};
+  const ok=await confirmarOperacion_('actualizarDatosHerramienta',data);if(!ok)return;
+  const btn=$('et_save');btn.disabled=true;
+  google.script.run.withSuccessHandler(m=>{btn.disabled=false;hide('editToolForm');refresh();guardarConfirmado_('actualizarDatosHerramienta',data,m)}).withFailureHandler(e=>{btn.disabled=false;toast('Error: '+(e.message||e))}).actualizarDatosHerramienta(data);
+}
+function renderHistory(){$('histBody').innerHTML=(DATA.history||[]).filter(x=>!norm(v('histSearch'))||JSON.stringify(x).toLowerCase().includes(norm(v('histSearch')))).map(x=>`<tr><td>${esc(get(x,'Código / N° Serie','Código / N.º de Serie','Código'))}</td><td>${esc(get(x,'Instrumento de Prueba','Instrumento'))}</td><td>${fmt(x['Fecha de calibración'])}</td><td>${links(x['Certificado de la calibración'])}</td></tr>`).join('')||'<tr><td colspan="4">Sin registros.</td></tr>'}
+function candidates(){const q=norm(v('s_search')),g=v('s_group');return DATA.inventory.filter(t=>!['no','baja','inactiva','suspendida'].includes(norm(t.activa))&&(!g||(g==='Sin grupo'?!t.grupo:t.grupo===g))&&[t.codigo,t.instrumento,t.marca].join(' ').toLowerCase().includes(q))}
+
+function renderPicker() {
+  $('shipmentPicker').innerHTML = candidates().map(t => {
+    const estado = t.estadoCal || 'Sin datos';
+    const proceso = t.estadoProceso || '';
+
+    const fechaVencimiento = t.vencimiento
+      ? fmt(t.vencimiento)
+      : 'Sin fecha';
+
+    return `
+      <label style="
+        display:flex;
+        align-items:center;
+        gap:12px;
+        padding:12px;
+        margin-bottom:6px;
+        border:1px solid #e2e8f0;
+        border-radius:8px;
+        background:#ffffff;
+        cursor:pointer;
+      ">
+
+        <input
+          type="checkbox"
+          data-key="${esc(toolKey(t))}"
+          onchange="choose(this)"
+          ${selectedShipment.has(toolKey(t)) ? 'checked' : ''}
+          style="width:18px;height:18px;flex-shrink:0"
+        >
+
+        <div style="flex:1;min-width:0">
+
+          <div style="font-size:13px;margin-bottom:5px">
+            <strong>${esc(t.codigo)}</strong>
+            · ${esc(t.instrumento)}
+          </div>
+
+          <div style="display:flex;gap:7px;
+                      flex-wrap:wrap;align-items:center">
+
+            ${pill(estado)}
+
+            <span class="muted">
+              Grupo ${esc(t.grupo || 'Sin grupo')}
+            </span>
+
+            <span class="muted">
+              Vence: ${fechaVencimiento}
+            </span>
+
+            ${proceso === 'En proceso'
+              ? pill('En proceso')
+              : ''}
+          </div>
+
+        </div>
+      </label>
+    `;
+  }).join('') || '<span class="muted">Sin herramientas.</span>';
+
+  $('s_count').textContent =
+    selectedShipment.size + ' seleccionadas';
+}
+
+function choose(el){el.checked?selectedShipment.add(el.dataset.key):selectedShipment.delete(el.dataset.key);renderPicker()}
+function selectVisible(b){candidates().forEach(t=>b?selectedShipment.add(toolKey(t)):selectedShipment.delete(toolKey(t)));renderPicker()}
+function saveShipment(){if(!selectedShipment.size)return toast('Elegí al menos una herramienta');call('crearEnvio',{campania:v('s_campaign'),fechaProgramada:v('s_planned'),fechaReal:v('s_sent'),entidad:v('s_entity'),responsable:v('s_owner'),observaciones:v('s_notes'),items:[...selectedShipment].map(toolData)},()=>{selectedShipment.clear();hide('shipmentForm')})}
+let undoCampaignTask = null;
+function openCampaignUndo(id){
+  const envio=(DATA.shipments||[]).find(x=>String(x['ID Envío'])===String(id));
+  if(!envio)return toast('No se encontró la campaña.');
+  undoCampaignTask={modo:'campania',idEnvio:id};
+  $('campaignUndoTitle').textContent='Revertir campaña completa';
+  $('campaignUndoDescription').textContent='Campaña '+id+' · '+(envio['Nombre de Campaña']||'Sin nombre')+'. Se retirarán TODAS sus herramientas y el registro del envío.';
+  $('campaignUndoReason').value='';
+  show('campaignUndoPanel');
+  $('campaignUndoPanel').scrollIntoView({behavior:'smooth',block:'center'});
+}
+function openToolCampaignUndo(id,codigo,instrumento){
+  undoCampaignTask={modo:'herramienta',idEnvio:id,codigo,instrumento};
+  $('campaignUndoTitle').textContent='Quitar herramienta de la campaña';
+  $('campaignUndoDescription').textContent='Campaña '+id+' · '+codigo+' / '+instrumento+'. Se quitará solamente esta herramienta; las demás permanecerán en la campaña.';
+  $('campaignUndoReason').value='';
+  show('campaignUndoPanel');
+  $('campaignUndoPanel').scrollIntoView({behavior:'smooth',block:'center'});
+}
+async function confirmCampaignUndo(){
+  if(!undoCampaignTask)return toast('Elegí primero una campaña o herramienta.');
+  const motivo=v('campaignUndoReason').trim();
+  if(!motivo)return toast('Completá el motivo de reversión.');
+  const t={...undoCampaignTask,motivo};
+  const esCampania=t.modo==='campania';
+  const miembros=(DATA.details||[]).filter(d=>String(d['ID Envío'])===String(t.idEnvio));
+  const ok=await abrirDialogo_({tipo:'danger',
+    titulo:esCampania?'Revertir campaña completa':'Quitar herramienta de campaña',
+    subtitulo:esCampania?'Se quitarán todas las herramientas asociadas a la campaña.':'Se quitará únicamente la herramienta seleccionada.',
+    nota:'Esta acción modificará los registros de Envíos y Detalle de Envíos, pero conservará la trazabilidad de Auditoría de Cambios. No se permite si existen envíos reales, recepciones o certificados.',
+    datos:[{etiqueta:'Campaña',valor:t.idEnvio},
+      {etiqueta:'Herramientas afectadas',valor:esCampania?miembros.map(d=>d['Código']+' / '+d['Instrumento']).join('\n'):t.codigo+' / '+t.instrumento},
+      {etiqueta:'Motivo',valor:motivo}],aceptarTexto:esCampania?'Sí, revertir campaña':'Sí, quitar herramienta'
+  });
+  if(!ok)return;
+  const btn=$('campaignUndoExecute');btn.disabled=true;
+  const fn=esCampania?'revertirCampaniaCompleta':'quitarHerramientaDeCampania';
+  google.script.run.withSuccessHandler(m=>{
+    btn.disabled=false;undoCampaignTask=null;hide('campaignUndoPanel');refresh();mostrarExito('Reversión completada',m);
+  }).withFailureHandler(e=>{
+    btn.disabled=false;toast('No se pudo revertir: '+(e.message||e));
+  })[fn](t);
+}
+function renderShipments(){
+  $('shipBody').innerHTML=(DATA.shipments||[]).map(x=>{
+    const id=String(x['ID Envío']||'');
+    const d=(DATA.details||[]).filter(y=>String(y['ID Envío'])===id);
+    const herramientas=d.map(a=>`<div style="margin-bottom:6px;display:flex;align-items:center;gap:7px;flex-wrap:wrap"><span>${esc(a['Código'])} · ${esc(a['Instrumento'])}</span><button style="padding:5px 8px;font-size:11px" data-id="${esc(id)}" data-code="${esc(a['Código'])}" data-instrumento="${esc(a['Instrumento'])}" onclick="openToolCampaignUndo(this.dataset.id,this.dataset.code,this.dataset.instrumento)">Quitar</button></div>`).join('');
+    return `<tr><td><b>${esc(id)}</b></td><td>${esc(x['Nombre de Campaña'])}</td><td>${esc(x['Grupo de Envío'])}</td><td>${pill(x['Estado del Envío'])}</td><td>${herramientas||'—'}</td><td><div class="actions"><button data-id="${esc(id)}" onclick="editShipment(this.dataset.id)">Actualizar / certificados</button><button data-id="${esc(id)}" onclick="openCampaignUndo(this.dataset.id)" style="border-color:#fecaca;color:#b91c1c">Revertir campaña</button></div></td></tr>`;
+  }).join('')||'<tr><td colspan="6">Sin envíos.</td></tr>';
+}
+function editShipment(id){editingShipment=id;const x=(DATA.shipments||[]).find(x=>String(x['ID Envío'])===id)||{};$('su_id').textContent=id;$('su_sent').value=x['Fecha Real de Envío']||'';$('su_received').value=x['Fecha de Recepción']||'';const ds=(DATA.details||[]).filter(d=>String(d['ID Envío'])===id);$('su_tools').innerHTML=ds.map((d,i)=>{const code=String(d['Código']||''),loaded=(DATA.certificates||[]).filter(c=>String(c['ID Envío'])===id&&norm(c['Código'])===norm(code)&&norm(c['Instrumento'])===norm(d['Instrumento']));return `<div class="toolcard"><b>${esc(code)}</b> · ${esc(d['Instrumento'])}${loaded.length?`<p class="muted">Certificados cargados: ${loaded.map(c=>links(c['Enlace al PDF'])).join(' · ')}</p>`:'<p class="muted">Certificado pendiente</p>'}<div class="grid"><div class="field"><label>N.º certificado</label><input id="su_num_${i}"></div><div class="field"><label>Fecha calibración</label><input id="su_cal_${i}" type="date"></div><div class="field"><label>PDF / fotos (varios archivos)</label><input id="su_files_${i}" type="file" multiple accept="image/*,application/pdf"></div></div></div>`}).join('');show('shipmentUpdate');toggleReceiptFiles();$('shipmentUpdate').scrollIntoView({behavior:'smooth'})}
+function toggleReceiptFiles(){$('su_cert_section').classList.toggle('hidden',!v('su_received'))}
+async function getFiles(input){const files=[];for(const f of (input?.files||[])){const base64=await new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(String(r.result).split(',')[1]);r.onerror=reject;r.readAsDataURL(f)});files.push({fileName:f.name,mimeType:f.type,base64})}return files}
+async function saveShipmentUpdate(){
+ const btn=$('su_save');if(btn.disabled)return;
+ const ds=(DATA.details||[]).filter(d=>String(d['ID Envío'])===editingShipment),certificados=[];
+ try{
+  for(let i=0;i<ds.length;i++){
+   const num=v('su_num_'+i).trim(),date=v('su_cal_'+i),input=$('su_files_'+i);
+   if(!num&&!date&&!input.files.length)continue;
+   if(!num||!date||!input.files.length)return toast('Falta número, fecha o archivo para '+ds[i]['Código']);
+   certificados.push({codigo:ds[i]['Código'],instrumento:ds[i]['Instrumento'],numeroCertificado:num,fechaCalibracion:date,files:await getFiles(input)});
+  }
+  if(certificados.length&&!v('su_received'))return toast('Indicá la fecha de recepción');
+  const pedido={idEnvio:editingShipment,fechaEnvio:v('su_sent'),fechaRecepcion:v('su_received'),certificados};
+  const ok=await confirmarOperacion_('actualizarEnvio',pedido);if(!ok)return;
+  btn.disabled=true;btn.textContent='Guardando...';
+  google.script.run.withSuccessHandler(m=>{btn.disabled=false;btn.textContent='Guardar recepción y certificados';hide('shipmentUpdate');refresh();guardarConfirmado_('actualizarEnvio',pedido,m)})
+  .withFailureHandler(e=>{btn.disabled=false;btn.textContent='Guardar recepción y certificados';toast('Error: '+(e.message||e));refresh()})
+  .actualizarEnvio(pedido);
+ }catch(e){btn.disabled=false;btn.textContent='Guardar recepción y certificados';toast(e.message||e)}
+}
+function renderCerts(){$('certBody').innerHTML=(DATA.certificates||[]).map(c=>`<tr><td>${esc(c['Código'])}</td><td>${esc(c['Instrumento'])}</td><td>${esc(c['N.º de Certificado'])}</td><td>${fmt(c['Fecha de Calibración'])}</td><td>${links(c['Enlace al PDF'])}</td></tr>`).join('')||'<tr><td colspan="5">Sin certificados.</td></tr>'}
+function renderAlerts(){$('alertBody').innerHTML=(DATA.alerts||[]).slice().reverse().map(a=>`<tr><td>${fmt(a['Fecha de Envío'])}</td><td>${esc(a['Código'])}</td><td>${esc(a['Tipo de Alerta'])}</td><td>${esc(a['ID Envío'])}</td><td>${esc(a['Destinatario'])}</td><td>${pill(a['Estado del Correo'])}</td></tr>`).join('')||'<tr><td colspan="6">Sin alertas.</td></tr>'}
+function addTool(){if(!v('t_codigo')||!v('t_instrumento'))return toast('Completá código e instrumento');call('registrarHerramienta',{codigo:v('t_codigo'),instrumento:v('t_instrumento'),marca:v('t_marca'),rango:v('t_rango'),modelo:v('t_modelo'),medicion:v('t_medicion'),tolerancias:v('t_tolerancias'),tipoControl:v('t_tipoControl'),grupo:v('t_grupo'),intervalo:v('t_intervalo'),locacion:v('t_locacion'),kitExperto:v('t_kit'),fechaCalibracion:v('t_fecha')},()=>hide('toolForm'))}
+async function saveCalibration(){if(!v('c_tool')||!v('c_fecha'))return toast('Completá herramienta y fecha');const data={...toolData(v('c_tool')),fechaCalibracion:v('c_fecha'),numeroCertificado:v('c_numero')};let files;try{files=await getFiles($('c_file'))}catch(e){return toast(e.message)}if(files.length&&!data.numeroCertificado)return toast('Ingresá el número de certificado');call(files.length?'subirCertificado':'registrarCalibracion',{...data,files},()=>hide('calForm'))}
+async function uploadDirectCert(){if(!v('uc_tool')||!v('uc_number')||!v('uc_date'))return toast('Completá todos los datos');let files;try{files=await getFiles($('uc_file'))}catch(e){return toast(e.message)}if(!files.length)return toast('Seleccioná un archivo');call('subirCertificado',{...toolData(v('uc_tool')),numeroCertificado:v('uc_number'),fechaCalibracion:v('uc_date'),files},()=>hide('uploadCertForm'))}
+function sendAlerts(){call('enviarAlertasManuales',{})}
+// Vista V2: el inventario y los movimientos continúan en las hojas existentes.
+const DEMO=typeof window.AUTOSOL_DEMO!=='undefined';
+const isActiveV2=t=>!['no','baja','inactiva','suspendida','suspendido'].includes(norm(t.activa));
+const ambiguousV2=t=>DATA.inventory.filter(x=>norm(x.codigo)===norm(t.codigo)&&norm(x.instrumento)===norm(t.instrumento)).length>1;
+const todayV2=()=>{if(DEMO)return '2026-12-18';return new Intl.DateTimeFormat('en-CA',{timeZone:'America/Argentina/Buenos_Aires',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date())};
+const dayDiffV2=(a,b)=>Math.round((Date.parse(a)-Date.parse(b))/864e5);
+const isDateV2=s=>/^\d{4}-\d\d-\d\d$/.test(String(s||''))&&!isNaN(Date.parse(s));
+const failureV2=t=>/instrumento con falla|falla interna|informe de falla|equipo con falla/i.test(t.observaciones||'');
+const evidenceV2=t=>!!get(t.raw,'Enlace al Certificado','Último Certificado')||DATA.certificates.some(c=>norm(c['Código'])===norm(t.codigo)&&norm(c['Instrumento'])===norm(t.instrumento)&&c['Fecha de Calibración']===t.ultima);
+function controlV2(t){
+ if(!isActiveV2(t))return 'Inactiva';
+ if(failureV2(t))return 'Revisar falla';
+ if(norm(t.unidad)==='horas')return 'Control por horas';
+ if(!Number(t.intervalo))return 'Sin intervalo';
+ if(!isDateV2(t.ultima)||!isDateV2(t.vencimiento))return 'Sin fecha / evidencia';
+ const d=dayDiffV2(t.vencimiento,todayV2());
+ return d<0?'Vencido':d<=30?'Por vencer':'Vigente';
+}
+function statusPillV2(s){let cl=s==='Vigente'||s==='Resuelto'?'ok':s==='Vencido'||s==='Revisar falla'?'bad':s==='Por vencer'||s==='Sin fecha / evidencia'||s==='Sin intervalo'||s==='Pendiente'?'warn':s==='Control por horas'||s==='En proceso'?'info':'';return '<span class="tag '+cl+'">'+esc(s)+'</span>'}
+function metricCategory(t){let s=controlV2(t);if(s==='Vencido')return 'vencidas';if(s==='Por vencer')return 'proximas';if(s==='Vigente')return 'disponibles';if(s==='Inactiva')return 'inactiva';return 'revisar'}
+function metricMatchesV2(t,key){let s=controlV2(t),g=norm(t.grupo);return key==='total'||key==='totalActive'&&isActiveV2(t)||key==='vencidas'&&s==='Vencido'&&g!=='e'||key==='grupoE'&&g==='e'&&isActiveV2(t)&&s!=='Vigente'||key==='proximas'&&s==='Por vencer'&&g!=='e'||key==='revisar'&&isActiveV2(t)&&!['Vigente','Vencido','Por vencer'].includes(s)&&g!=='e'||key==='enCalibracion'&&isActiveV2(t)&&norm(t.estadoProceso)==='en proceso'||key==='disponibles'&&s==='Vigente'&&g!=='e'||key==='sinRespaldo'&&s==='Vigente'&&!evidenceV2(t)||key==='attention'&&isActiveV2(t)&&s!=='Vigente'}
+const metricTitlesV2={total:'Inventario completo',totalActive:'Instrumentos activos',vencidas:'Vencidos (sin E)',proximas:'Por vencer (sin E)',revisar:'Revisar (sin E)',grupoE:'Grupo E · revisar',enCalibracion:'En proceso',disponibles:'Vigentes por fecha (sin E)',sinRespaldo:'Vigentes sin respaldo identificado',attention:'Requieren atención'};
+function metricFilter(key){go('inventario');['invSearch','invGroup','invStatus','invKit'].forEach(id=>$(id).value='');currentMetric=key;$('metricNotice').textContent=metricTitlesV2[key]||'Todos';$('metricNotice').classList.toggle('hidden',key==='total');renderInventory()}
+function renderInventory(){
+ const q=norm(v('invSearch')),g=v('invGroup'),st=v('invStatus'),kit=v('invKit');
+ const rows=DATA.inventory.filter(t=>metricMatchesV2(t,currentMetric)&&(!q||[t.codigo,t.instrumento,t.marca,t.locacion,t.modelo,t.observaciones].join(' ').toLowerCase().includes(q))&&(!g||(g==='Sin grupo'?!t.grupo:String(t.grupo).toUpperCase()===g))&&(!st||controlV2(t)===st)&&(!kit||(kit==='si')===kitHas(t)));
+ $('invBody').innerHTML=rows.map(t=>'<tr><td><b>'+esc(t.codigo)+'</b>'+esc(t.instrumento)+'<span class="cellsub">'+esc(t.modelo||t.marca||'')+(ambiguousV2(t)?' · Identidad repetida':'')+'</span></td><td>'+esc(t.locacion||'—')+'<span class="cellsub">Grupo '+esc(t.grupo||'—')+' · Kit '+esc(refsForTool(t).length?'Vinculado':(t.kitExperto||'sin dato'))+'</span></td><td>'+fmt(t.ultima)+'</td><td>'+fmt(t.vencimiento)+'</td><td>'+statusPillV2(controlV2(t))+(controlV2(t)==='Vigente'&&!evidenceV2(t)?'<span class="cellsub">'+(DEMO?'Certificados no incluidos en demo':'Respaldo por verificar')+'</span>':'')+'</td><td>'+pill(t.estadoProceso)+'</td><td><button data-row="'+DATA.inventory.indexOf(t)+'" onclick="openDrawer(Number(this.dataset.row))">Abrir</button></td></tr>').join('')||'<tr><td colspan="7">No se encontraron herramientas.</td></tr>';
+ if(currentMetric!=='total')$('metricNotice').textContent=(metricTitlesV2[currentMetric]||'Resultados')+' · '+rows.length+' herramientas';
+}
+function renderAll(){
+ const keys=[['totalActive','Activos',''],['vencidas','Vencidos (sin E)','alert'],['proximas','Por vencer (sin E)','warning'],['enCalibracion','En proceso','']];
+ $('cards').innerHTML=keys.map(([key,title,cl])=>'<button class="metric '+cl+'" data-metric="'+key+'" onclick="metricFilter(this.dataset.metric)"><span>'+title+'</span><b>'+DATA.inventory.filter(t=>metricMatchesV2(t,key)).length+'</b></button>').join('');
+ const extras=[['revisar','Revisar (sin E)'],['grupoE','Grupo E · revisar'],['disponibles','Vigentes por fecha (sin E)'],['sinRespaldo',DEMO?'Respaldo no incluido en demo':'Sin respaldo identificado']];
+ $('metricLinks').innerHTML=extras.map(([key,title])=>'<button data-metric="'+key+'" onclick="metricFilter(this.dataset.metric)">'+title+' <b>'+DATA.inventory.filter(t=>metricMatchesV2(t,key)).length+'</b></button>').join('');
+ const rows=DATA.inventory.filter(t=>metricMatchesV2(t,'attention')&&norm(t.grupo)!=='e').sort((a,b)=>{const rank=t=>controlV2(t)==='Revisar falla'?0:controlV2(t)==='Vencido'?1:2;return rank(a)-rank(b)}).slice(0,6);
+ $('attentionList').innerHTML=rows.map(t=>'<div class="attention-row" role="button" tabindex="0" data-row="'+DATA.inventory.indexOf(t)+'" onclick="openDrawer(Number(this.dataset.row))" onkeydown="if(event.key===\'Enter\')openDrawer(Number(this.dataset.row))"><div><b>'+esc(t.codigo)+'</b><small>'+esc(t.instrumento)+'</small></div>'+statusPillV2(controlV2(t))+'</div>').join('')||'<p class="muted">No hay casos en esta vista.</p>';
+ renderInventory();renderHistory();renderPicker();renderShipments();renderCerts();renderAlerts();
+ const options=DATA.inventory.filter(t=>isActiveV2(t)&&!ambiguousV2(t)).map(t=>'<option value="'+esc(toolKey(t))+'">'+esc(t.codigo)+' · '+esc(t.instrumento)+'</option>').join('');
+ ['c_tool','uc_tool'].forEach(id=>{let old=$(id).value;$(id).innerHTML='<option value="">Seleccioná una herramienta…</option>'+options;if([...$(id).options].some(o=>o.value===old))$(id).value=old});cargarOpcionesReversion_();
+}
+function refresh(){
+ $('loadState').textContent='Actualizando…';
+ google.script.run.withSuccessHandler(d=>{if(!d||!Array.isArray(d.inventory)){toast('Respuesta de datos incorrecta');$('loadState').textContent='Error';return}
+ DATA={...d,certificates:d.certificates||[],history:d.history||[],details:d.details||[],alerts:d.alerts||[],shipments:d.shipments||[]};
+ $('branchName').textContent=(d.sucursal==='Salta'?'Salta · CE 3087':d.sucursal==='Jujuy'?'Jujuy · CE 3059':'Sucursal sin configurar');$('loadState').textContent=DEMO?'Demostración':'Actualizado';if(DEMO)show('demoBanner');renderAll();
+ }).withFailureHandler(e=>{$('loadState').textContent='Sin conexión';toast('No se pudo cargar: '+(e.message||e))}).getWorkspaceV2()
+}
+let drawerRow=-1;
+function openDrawer(i){
+ const t=DATA.inventory[i];if(!t)return;drawerRow=i;
+ const duplicate=ambiguousV2(t),s=controlV2(t),same=(a,b)=>norm(a)===norm(b);
+ const hist=duplicate?[]:DATA.history.filter(c=>same(get(c,'Código / N° Serie','Código / N.º de Serie','Código'),t.codigo)&&same(get(c,'Instrumento de Prueba','Instrumento'),t.instrumento)).slice(-8).reverse();
+ const certs=duplicate?[]:DATA.certificates.filter(c=>same(c['Código'],t.codigo)&&same(c['Instrumento'],t.instrumento)).slice(-8).reverse();
+ const info=[['Código / serie',t.codigo],['Modelo',t.modelo],['Rango',t.rango],['Locación',t.locacion],['Último control',fmt(t.ultima)],['Vencimiento',fmt(t.vencimiento)],['Intervalo',[t.intervalo,t.unidad].filter(Boolean).join(' ')],['Verificación',t.verificacion],['Grupo',t.grupo],['Kit Experto',t.kitExperto],['Tipo de control',t.control],['Proceso',t.estadoProceso]];
+ const rawLink=get(t.raw,'Enlace al Certificado'),rawCert=get(t.raw,'Último Certificado');
+ $('drawerBody').innerHTML='<div class="drawer-top"><small>FICHA DE HERRAMIENTA</small><button onclick="closeDrawer()" aria-label="Cerrar ficha">Cerrar ×</button></div><div class="drawer-content"><p class="eyebrow">'+esc(t.codigo)+'</p><h2>'+esc(t.instrumento)+'</h2>'+statusPillV2(s)+' '+pill(t.estadoProceso)+(duplicate?'<p class="note">Identidad repetida (código e instrumento). Para evitar actualizar otra unidad, diferenciá ambas por serie/código en la hoja antes de registrar movimientos.</p>':'')+(failureV2(t)?'<p class="note">El registro contiene una falla informada. Confirmar reparación y liberación técnica antes de uso.</p>':'')+'<div class="drawer-grid">'+info.map(([l,x])=>'<div><small>'+esc(l)+'</small><b>'+esc(x||'—')+'</b></div>').join('')+'</div><div class="actions">'+(!duplicate&&isActiveV2(t)?'<button class="primary" onclick="drawerAction(\'cal\')">Registrar control</button><button onclick="drawerAction(\'ship\')">Preparar envío</button>':'')+(!duplicate?'<button onclick="drawerAction(\'edit\')">Editar datos</button><button onclick="drawerAction(\'audit\')">Auditoría</button>':'')+'</div><h3>Certificado y evidencia</h3><p class="source-note">'+(rawCert?esc(rawCert):'Sin archivo identificado en el registro principal.')+(rawLink&&!DEMO?' · '+links(rawLink):'')+'</p>'+certs.map(c=>'<div class="attention-row"><div><b>'+esc(c['N.º de Certificado'])+'</b><small>'+fmt(c['Fecha de Calibración'])+'</small></div>'+links(c['Enlace al PDF'])+'</div>').join('')+'<h3>Observaciones</h3><p class="source-note">'+esc(t.observaciones||'Sin observaciones.')+'</p><h3>Trazabilidad</h3>'+hist.map(h=>'<div class="attention-row"><b>'+fmt(h['Fecha de calibración'])+'</b>'+links(h['Certificado de la calibración'])+'</div>').join('')+(hist.length?'':'<p class="muted">'+(DEMO?'Los movimientos históricos se consultarán al conectar el sistema.':'No hay movimientos en la hoja Historial para esta identidad.')+'</p>')+'<div class="drawer-grid">'+Object.entries(t.raw||{}).filter(([k,x])=>/trazabilidad/i.test(k)&&x).map(([k,x])=>'<div><small>'+esc(k)+'</small><b>'+esc(x)+'</b></div>').join('')+'</div></div>';
+ const content=$('drawerBody').querySelector('.drawer-content'), actions=content?.querySelector('.actions'), grid=content?.querySelector('.drawer-grid');if(actions&&grid)content.insertBefore(actions,grid);
+ show('drawerOverlay');$('drawerBody').querySelector('button')?.focus();
+}
+function closeDrawer(){hide('drawerOverlay');drawerRow=-1}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('drawerOverlay').classList.contains('hidden'))closeDrawer()});
+function drawerAction(action){
+ const t=DATA.inventory[drawerRow];if(!t||ambiguousV2(t))return toast('Verificá la identidad del instrumento primero.');const key=toolKey(t);closeDrawer();
+ if(action==='cal'){if(norm(t.unidad)==='horas'||!Number(t.intervalo))return toast('Este equipo requiere validar el intervalo o control por horas antes de registrar una fecha.');go('historial');show('calForm');$('c_tool').value=key;$('calForm').scrollIntoView({behavior:'smooth'});}
+ if(action==='ship'){go('envios');show('shipmentForm');$('s_search').value='';$('s_group').value='';selectedShipment.add(key);renderPicker();$('shipmentForm').scrollIntoView({behavior:'smooth'});}
+ if(action==='edit'){go('inventario');editTool(key)}
+ if(action==='audit'){go('reversiones');$('rv_tool').value=key;loadReversions()}
+}
+if(DEMO){const dlg=mostrarExito;mostrarExito=(titulo,mensaje,datos=[])=>abrirDialogo_({tipo:'success',titulo,subtitulo:mensaje||'Operación simulada.',nota:'Demostración local: no se modificó Google Sheets ni Google Drive.',datos,soloAceptar:true,aceptarTexto:'Entendido'});}
+const originalCandidatesV2=candidates;candidates=()=>originalCandidatesV2().filter(t=>!ambiguousV2(t));
+const originalEditV2=editTool;editTool=key=>{const t=DATA.inventory.find(x=>toolKey(x)===key);if(!t||ambiguousV2(t))return toast('Identidad ambigua. Diferenciá las series en el registro.');originalEditV2(key);if(!Number(t.intervalo))$('et_interval').value='';};
+const originalRvOptionsV2=cargarOpcionesReversion_;cargarOpcionesReversion_=()=>{originalRvOptionsV2();[...$('rv_tool').options].filter(o=>o.value&&DATA.inventory.some(t=>toolKey(t)===o.value&&ambiguousV2(t))).forEach(o=>o.remove())};
+const originalSaveCalV2=saveCalibration;saveCalibration=async()=>{const key=v('c_tool'),t=DATA.inventory.find(x=>toolKey(x)===key);if(!t||ambiguousV2(t))return toast('Elegí una herramienta con identificación única.');if(norm(t.unidad)==='horas'||!Number(t.intervalo))return toast('Validá el intervalo. Esta función solo calcula controles en meses.');if(v('c_fecha')>todayV2())return toast('La fecha no puede ser futura.');if(v('c_numero')&&!$('c_file').files.length)return toast('Adjuntá el certificado o quitá el número si todavía no lo tenés.');return originalSaveCalV2()};
+const originalAddV2=addTool;addTool=()=>{if(DATA.inventory.some(t=>norm(t.codigo)===norm(v('t_codigo'))&&norm(t.instrumento)===norm(v('t_instrumento'))))return toast('Ya existe esa identidad. Indicá un código/serie único.');if(v('t_fecha')>todayV2())return toast('La fecha no puede ser futura.');return originalAddV2()};
+const originalSaveShipUpdateV2=saveShipmentUpdate;saveShipmentUpdate=async()=>{const ds=DATA.details.filter(d=>String(d['ID Envío'])===editingShipment);for(let i=0;i<ds.length;i++){if(!v('su_cal_'+i)&&!v('su_num_'+i)&&!$('su_files_'+i).files.length)continue;let t=DATA.inventory.find(x=>norm(x.codigo)===norm(ds[i]['Código'])&&norm(x.instrumento)===norm(ds[i]['Instrumento']));if(!t||ambiguousV2(t)||norm(t.unidad)==='horas'||!Number(t.intervalo))return toast('Verificá identidad e intervalo de '+ds[i]['Código']+' antes de registrar su control.');if(v('su_cal_'+i)>todayV2())return toast('La fecha de control no puede ser futura.');}return originalSaveShipUpdateV2()};
+
+let writeV2=false;
+call=async function(fn,data,after){
+ if(writeV2)return toast('Hay una operación en curso.');
+ if(fn==='crearEnvio'&&data.items.some(d=>{const t=DATA.inventory.find(x=>toolKey(x)===JSON.stringify([d.codigo,d.instrumento]));return !t||ambiguousV2(t)||!isActiveV2(t)}))return toast('Revisá la identificación y actividad de las herramientas seleccionadas.');
+ if(fn==='registrarHerramienta'&&!Number(data.intervalo))return toast('Indicá el intervalo en meses que corresponde.');
+ writeV2=true;
+ const ok=await confirmarOperacion_(fn,data);if(!ok){writeV2=false;return}
+ google.script.run.withSuccessHandler(r=>{writeV2=false;if(after)after(r);refresh();guardarConfirmado_(fn,data,r)}).withFailureHandler(e=>{writeV2=false;toast('Error: '+(e.message||e))})[fn](data)
+};
+
+// Integración V4 del catálogo, sin copiar fechas ni certificados de calibración.
+let kitCurrent=null,kitSelected=new Set();
+const kitRows=()=>DATA.catalog||[];
+const kitNums=k=>String(k.numbers||'').split(',').map(s=>s.trim()).filter(Boolean);
+const refsForTool=t=>kitRows().filter(k=>k.requirementStatus==='Vigente'&&kitNums(k).includes(String(t.numero).trim()));
+const kitHas=t=>refsForTool(t).length>0||['si','sí'].includes(norm(t.kitExperto));
+function toolByNoV4(n){const a=DATA.inventory.filter(t=>String(t.numero).trim()===String(n));return a.length===1?a[0]:null;}
+function kitCalStatus(k){
+ if(k.requires!=='Sí'&&k.requires!=='Revisar')return 'No marcado en base';
+ if(k.requires==='Revisar'||/suspendida|ver PDF/i.test(k.pdf+' '+k.period))return 'Validar criterio VW';
+ const ids=kitNums(k);if(!ids.length)return 'Sin vínculo';
+ if(k.review)return 'Revisar vínculo';
+ const list=ids.map(toolByNoV4);if(list.some(t=>!t||!isActiveV2(t)))return 'Revisar identidad / baja';
+ const bad=list.some(t=>controlV2(t)!=='Vigente');if(bad)return 'Control a revisar';
+ if(list.some(t=>!evidenceV2(t)))return 'Respaldo por verificar';
+ return 'Fecha vigente + respaldo registrado';
+}
+function kitTag(s){let cls=['Confirmada','Fecha vigente + respaldo registrado'].includes(s)?'ok':['Faltante','No figura','Control a revisar','Revisar identidad / baja'].includes(s)?'bad':['Verificar','Pedida','Sin vínculo','Revisar vínculo','Validar criterio VW','Respaldo por verificar'].includes(s)?'warn':s==='Declarada'?'info':'';return '<span class="tag '+cls+'">'+esc(s)+'</span>'}
+function renderKit(){
+ const all=kitRows(),active=all.filter(k=>k.requirementStatus==='Vigente');
+ $('kitCards').innerHTML=[['all','Referencias vigentes',active.length],['review','Faltantes / verificar',active.filter(k=>!['Declarada','Confirmada'].includes(k.availability)).length],['cal','Marcadas para calibración',active.filter(k=>k.requires==='Sí').length],['unlinked','Requieren vínculo / revisión',active.filter(k=>k.requires!=='No'&&kitCalStatus(k)!=='Fecha vigente + respaldo registrado').length]].map(([k,l,n])=>'<button class="metric" data-filter="'+k+'" onclick="kitFilter(this.dataset.filter)"><span>'+esc(l)+'</span><b>'+n+'</b></button>').join('');
+ $('kitQuick').innerHTML=DATA.catalogReady?'<b>'+active.length+'</b> referencias · <b>'+active.filter(k=>k.requires==='Sí').length+'</b> marcadas en base para calibración · <b>'+active.filter(k=>!['Confirmada','Declarada'].includes(k.availability)).length+'</b> faltantes o a verificar':'Catálogo sin inicializar';
+ const q=norm(v('kitSearch')),f=v('kitFilter'),av=v('kitAvailability');
+ const rows=all.filter(k=>(!q||norm([k.code,k.name,k.poc,k.localCode,k.notes,k.declaration,k.suggestions].join(' ')).includes(q))&&(!av||k.availability===av)&&
+ (f==='all'?k.requirementStatus==='Vigente':f==='retired'?k.requirementStatus==='Retirada':k.requirementStatus==='Vigente'&&(f==='confirmed'?k.availability==='Confirmada':f==='review'?!['Declarada','Confirmada'].includes(k.availability):f==='cal'?k.requires==='Sí':f==='unlinked'?k.requires!=='No'&&kitCalStatus(k)!=='Fecha vigente + respaldo registrado':true)));
+ $('kitCount').textContent=rows.length+' referencias';
+ $('kitBody').innerHTML=DATA.catalogReady?(rows.map(k=>'<tr><td><b>'+esc(k.code)+'</b>'+esc(k.name)+'<span class="cellsub">POC '+esc(k.poc||'—')+'</span></td><td>'+kitTag(k.availability)+'<span class="cellsub">'+esc(k.declaration||'')+'</span></td><td>'+esc(k.requires)+(k.requires==='Sí'?'<span class="cellsub">'+esc(k.period)+'</span>':'')+'</td><td>'+kitTag(kitCalStatus(k))+(kitNums(k).length?'<span class="cellsub">N.º '+esc(kitNums(k).join(', '))+'</span>':'')+'</td><td><button data-id="'+esc(k.id)+'" onclick="openKit(this.dataset.id)">Abrir</button></td></tr>').join('')||'<tr><td colspan="5">Sin resultados.</td></tr>'):'<tr><td colspan="5">Ejecutá inicializarV4 una vez en el proyecto de prueba.</td></tr>';
+}
+function kitFilter(f){go('kit');$('kitSearch').value='';$('kitAvailability').value='';$('kitFilter').value=f;renderKit();}
+function kitField(id,label,value){return '<div class="field"><label for="'+id+'">'+label+'</label><input id="'+id+'" value="'+esc(value||'')+'"></div>'}
+function kitSelect(id,label,values,value){return '<div class="field"><label for="'+id+'">'+label+'</label><select id="'+id+'">'+values.map(x=>'<option'+(x===value?' selected':'')+'>'+esc(x)+'</option>').join('')+'</select></div>'}
+function kitArea(id,label,value){return '<div class="field"><label for="'+id+'">'+label+'</label><textarea id="'+id+'" rows="3">'+esc(value||'')+'</textarea></div>'}
+function openKit(id){
+ const k=kitRows().find(x=>x.id===id);if(!k)return;kitCurrent=k;drawerRow=-1;
+ kitSelected=new Set(kitNums(k));
+ const linked=kitNums(k).map(n=>{const t=toolByNoV4(n);return t?'<button data-row="'+DATA.inventory.indexOf(t)+'" onclick="openDrawer(Number(this.dataset.row))">N.º '+esc(n)+' · '+esc(t.codigo)+' · '+esc(controlV2(t))+' →</button>':'<span class="tag bad">N.º '+esc(n)+' no identificado</span>';}).join(' ');
+ $('drawerBody').innerHTML='<div class="drawer-top"><small>KIT EXPERTO · '+esc(k.id)+'</small><button onclick="closeDrawer()">Cerrar ×</button></div><div class="drawer-content"><p class="eyebrow">'+esc(k.code)+'</p><h2>'+esc(k.name)+'</h2>'+kitTag(k.availability)+' '+kitTag(kitCalStatus(k))+'<div class="drawer-grid">'+[['POC oficial',k.poc],['Nivel',k.level],['Calibración base',k.requires+' '+k.period],['PDF VW (cruce)',k.pdf],['Fuente',k.source],['Declaración inicial',k.declaration]].map(([l,x])=>'<div><small>'+esc(l)+'</small><b>'+esc(x||'—')+'</b></div>').join('')+'</div>'+(k.review?'<p class="note">'+esc(k.review)+'</p>':'')+'<h3>Disponibilidad real</h3>'+kitSelect('kv_status','Estado',['Declarada','Confirmada','No figura','Faltante','Pedida','Verificar'],k.availability)+kitField('kv_code','Código disponible / versión',k.localCode)+kitField('kv_poc','POC disponible',k.localPoc)+kitField('kv_loc','Ubicación física',k.location)+'<h3>Registro de controles vinculado</h3><p class="muted">Seleccioná las unidades físicas por N.º. No se copian vencimientos ni certificados.</p>'+(k.suggestions?'<p class="note">Sugerencia del cruce: '+esc(k.suggestions)+'. Confirmá por serie e identidad.</p>':'')+(k.documentary?'<p class="muted">Cruce inicial: '+esc(k.documentary)+'</p>':'')+'<div class="actions">'+linked+'</div><input id="kv_search" placeholder="Buscar código, instrumento o serie..." oninput="renderKitPicker()"><p id="kv_count" class="muted"></p><div id="kv_picker" class="tools"></div>'+kitArea('kv_notes','Observación del seguimiento',k.notes)+kitField('kv_reason','Motivo / evidencia de la actualización *','')+'<div class="actions"><button class="primary" id="kv_save" onclick="saveKitLocal()">Guardar verificación y vínculos</button></div><hr><div class="actions"><button onclick="openKitRequirement(kitCurrent.id)">Actualizar requisito VW</button><button onclick="loadKitHistory()">Ver historial de cambios</button></div><div id="kv_history"></div></div>';
+ show('drawerOverlay');renderKitPicker();
+}
+function renderKitPicker(){
+ const q=norm(v('kv_search'));
+ const rows=DATA.inventory.filter(t=>(isActiveV2(t)||kitSelected.has(String(t.numero)))&&(!q||norm([t.numero,t.codigo,t.instrumento,t.modelo].join(' ')).includes(q)));
+ $('kv_picker').innerHTML=rows.map(t=>{const n=String(t.numero).trim();const unique=!!toolByNoV4(n);return '<label style="padding:8px;border-bottom:1px solid #e2e8f0"><input type="checkbox" data-n="'+esc(n)+'" onchange="chooseKit(this)" '+(kitSelected.has(n)?'checked ':'')+(!unique?'disabled':'')+'><span><b>N.º '+esc(n)+' · '+esc(t.codigo)+'</b> · '+esc(t.instrumento)+'<small class="cellsub">'+esc(t.modelo||'')+' · '+esc(controlV2(t))+'</small></span></label>';}).join('')||'<p class="muted">No hay resultados.</p>';
+ $('kv_count').textContent=kitSelected.size+' unidad(es) vinculada(s)';
+}
+function chooseKit(el){el.checked?kitSelected.add(el.dataset.n):kitSelected.delete(el.dataset.n);$('kv_count').textContent=kitSelected.size+' unidad(es) vinculada(s)';}
+function kitSave(fn,p,button){const b=$(button);if(b.disabled)return;b.disabled=true;b.textContent='Guardando…';google.script.run.withSuccessHandler(updated=>{const i=kitRows().findIndex(x=>x.id===updated.id);if(i<0)DATA.catalog.push(updated);else DATA.catalog[i]=updated;renderAll();openKit(updated.id);toast(DEMO?'Cambio simulado.':'Cambio registrado con auditoría.');}).withFailureHandler(e=>{b.disabled=false;b.textContent='Guardar';toast(e.message||e);})[fn](p)}
+function saveKitLocal(){if(!v('kv_reason').trim())return toast('Indicá el motivo o evidencia.');kitSave('guardarDisponibilidadV4',{id:kitCurrent.id,updated:kitCurrent.updated,availability:v('kv_status'),localCode:v('kv_code'),localPoc:v('kv_poc'),location:v('kv_loc'),numbers:[...kitSelected],notes:v('kv_notes'),reason:v('kv_reason')},'kv_save')}
+function openKitRequirement(id){
+ const k=kitRows().find(x=>x.id===id)||{};kitCurrent=k;drawerRow=-1;
+ $('drawerBody').innerHTML='<div class="drawer-top"><small>CATÁLOGO OFICIAL · ACTUALIZACIÓN</small><button onclick="closeDrawer()">Cerrar ×</button></div><div class="drawer-content"><h2>'+(!id?'Nueva referencia VW':'Actualizar '+esc(k.code))+'</h2><p class="note">Registrar únicamente cambios respaldados por documentación VW. No modifica automáticamente fechas, intervalos ni certificados de instrumentos vinculados: éstos deben revisarse por separado.</p>'+kitField('kr_code','Código oficial',k.code)+kitField('kr_poc','POC oficial',k.poc)+kitField('kr_name','Descripción',k.name)+kitSelect('kr_requires','Calibración exigida por base',['Sí','No','Revisar'],k.requires||'Revisar')+kitField('kr_period','Plazo oficial / por confirmar',k.period)+kitField('kr_pdf','Criterio PDF / documento',k.pdf)+kitSelect('kr_status','Estado de referencia',['Vigente','Retirada'],k.requirementStatus||'Vigente')+kitField('kr_doc','Documento / circular / versión *','')+kitArea('kr_reason','Motivo del cambio *','')+'<div class="actions"><button id="kr_save" class="primary" onclick="saveKitRequirement()">Guardar cambio de requisito</button></div></div>';show('drawerOverlay');
+}
+function saveKitRequirement(){if(!v('kr_doc').trim()||!v('kr_reason').trim())return toast('Indicá documento y motivo.');kitSave('guardarRequisitoV4',{id:kitCurrent.id||'',updated:kitCurrent.updated||'',code:v('kr_code'),poc:v('kr_poc'),name:v('kr_name'),requires:v('kr_requires'),period:v('kr_period'),pdf:v('kr_pdf'),requirementStatus:v('kr_status'),document:v('kr_doc'),reason:v('kr_reason')},'kr_save')}
+function loadKitHistory(){const id=kitCurrent.id;$('kv_history').textContent='Cargando cambios…';google.script.run.withSuccessHandler(rows=>{if(kitCurrent?.id!==id||!$('kv_history'))return;$('kv_history').innerHTML=(rows||[]).map(r=>'<p class="source-note">'+esc(r.fecha)+' · '+esc(r.accion)+' · '+esc(r.usuario)+'\n'+esc(r.motivo)+'</p>').join('')||'<p class="muted">Sin cambios registrados desde V4.</p>';}).withFailureHandler(e=>toast(e.message||e)).historialKitV4(id)}
+const renderAllV4Base=renderAll;renderAll=function(){renderAllV4Base();renderKit()};
+const openDrawerV4Base=openDrawer;openDrawer=function(i){openDrawerV4Base(i);const t=DATA.inventory[i];if(!t)return;const k=refsForTool(t);const panel=$('drawerBody').querySelector('.drawer-content');if(panel)panel.insertAdjacentHTML('beforeend','<h3>Vínculo Kit Experto</h3>'+(k.length?k.map(x=>'<button style="margin:3px" data-id="'+esc(x.id)+'" onclick="openKit(this.dataset.id)">'+esc(x.code)+' →</button>').join(''):'<p class="muted">Sin referencia VW vinculada. Puede ser un control de taller independiente (por ejemplo, grupo D).</p>'))};
+
+const openDrawerHoursBase=openDrawer;
+openDrawer=function(i){openDrawerHoursBase(i);const t=DATA.inventory[i];if(!t||norm(t.unidad)!=='horas')return;const el=$('drawerBody').querySelector('.drawer-content');if(!el)return;const readings=(DATA.hours||[]).filter(r=>norm(r['Código'])===norm(t.codigo)).slice(-5).reverse();
+el.insertAdjacentHTML('beforeend','<h3>Control por horas</h3><p class="muted">No sustituye el informe de mantenimiento ni modifica vencimientos por fecha.</p>'+readings.map(r=>'<p class="source-note">'+esc(r['Fecha de Lectura'])+' · '+esc(r['Horómetro Actual'])+' h · restantes '+esc(r['Horas Restantes'])+' h · '+esc(r['Estado'])+'</p>').join('')+'<button class="primary" data-row="'+i+'" onclick="openHorasV4(Number(this.dataset.row))">Registrar lectura de horómetro</button>');};
+function openHorasV4(i){const t=DATA.inventory[i];drawerRow=i;if(!t)return;$('drawerBody').innerHTML='<div class="drawer-top"><small>CONTROL POR HORAS</small><button onclick="closeDrawer()">Cerrar ×</button></div><div class="drawer-content"><h2>'+esc(t.codigo+' · '+t.instrumento)+'</h2><p class="muted">Intervalo del registro: '+esc(t.intervalo)+' horas.</p><div class="field"><label>Fecha de lectura</label><input id="hr_date" type="date" value="'+todayV2()+'"></div><div class="field"><label>Horómetro actual</label><input id="hr_actual" type="number" min="0"></div><div class="field"><label>Horómetro de última intervención</label><input id="hr_anterior" type="number" min="0"></div>'+kitArea('hr_obs','Evidencia / observaciones','')+'<div class="actions"><button class="primary" id="hr_save" onclick="saveHorasV4()">Registrar lectura</button></div></div>';show('drawerOverlay')}
+function saveHorasV4(){const t=DATA.inventory[drawerRow],b=$('hr_save');if(!t||b.disabled)return;b.disabled=true;google.script.run.withSuccessHandler(m=>{closeDrawer();refresh();toast(m);}).withFailureHandler(e=>{b.disabled=false;toast(e.message||e);}).registrarLecturaHorasV4({numero:String(t.numero),fecha:v('hr_date'),actual:v('hr_actual'),anterior:v('hr_anterior'),observaciones:v('hr_obs')});}
+
+refresh();
+</script></body></html>
